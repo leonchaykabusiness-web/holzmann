@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const services = [
+  {
+    title: 'Möbel nach Maß',
+    text: 'Einbauschränke, Bücherregale, Küchen und Tische – entworfen für Ihren Raum und Ihren Alltag.',
+  },
+  {
+    title: 'Innenausbau',
+    text: 'Türen, Treppen, Wandverkleidungen und Fensterbänke für Wohnungen, Praxen und Büros.',
+  },
+  {
+    title: 'Reparatur & Restaurierung',
+    text: 'Wir arbeiten Erbstücke und Altbau-Elemente fachgerecht auf, statt sie zu ersetzen.',
+  },
+  {
+    title: 'Beratung & Planung',
+    text: 'Wir kommen zum Aufmaß zu Ihnen, beraten zu Holzarten und erstellen ein verbindliches Angebot.',
+  },
+];
+---
+
+<BaseLayout
+  title="Leistungen"
+  description="Möbel nach Maß, Innenausbau, Reparatur und Planung – die Leistungen der Tischlerei Holzmann in Berlin."
+>
+  <section class="section">
+    <div class="container">
+      <h1>Leistungen</h1>
+      <p class="lead">
+        Ob ein einzelnes Regal oder der Ausbau einer ganzen Wohnung: Wir
+        begleiten Ihr Projekt von der Idee bis zur Montage.
+      </p>
+      <div class="card-grid">
+        {
+          services.map((service) => (
+            <article class="card">
+              <h2 class="card-title">{service.title}</h2>
+              <p>{service.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lead {
+    margin-bottom: 2rem;
+  }
+  .card-title {
+    font-size: 1.25rem;
+  }
+</style>

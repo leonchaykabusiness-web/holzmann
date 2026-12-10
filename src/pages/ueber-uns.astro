@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const facts = [
+  { value: '1987', label: 'gegründet in Kreuzberg' },
+  { value: '6', label: 'Tischlerinnen und Tischler' },
+  { value: '2', label: 'Auszubildende pro Jahr' },
+];
+---
+
+<BaseLayout
+  title="Über uns"
+  description="Die Tischlerei Holzmann ist ein Familienbetrieb in Berlin-Kreuzberg – seit 1987 mit Werkstatt im Hinterhof."
+>
+  <section class="section">
+    <div class="container narrow">
+      <h1>Über uns</h1>
+      <p class="lead">
+        Die Tischlerei Holzmann ist ein Familienbetrieb in zweiter Generation.
+        Unsere Werkstatt liegt in einem Kreuzberger Hinterhof – mitten in der
+        Stadt und nah an unseren Kundinnen und Kunden.
+      </p>
+      <p>
+        Gegründet hat den Betrieb Werner Holzmann im Jahr 1987. Heute führt
+        Tischlermeisterin Anna Holzmann die Werkstatt. Unser Anspruch ist
+        geblieben: ehrliches Handwerk, langlebige Möbel und eine Beratung, die
+        sich nach Ihren Wünschen richtet und nicht nach dem Katalog.
+      </p>
+      <p>
+        Wir bilden jedes Jahr aus, weil gutes Handwerk nur weiterlebt, wenn
+        man es weitergibt.
+      </p>
+    </div>
+  </section>
+
+  <section class="section facts">
+    <div class="container">
+      <dl class="card-grid">
+        {
+          facts.map((fact) => (
+            <div class="card fact">
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .narrow {
+    max-width: 46rem;
+  }
+  .facts dl {
+    margin: 0;
+  }
+  .fact {
+    display: flex;
+    flex-direction: column-reverse;
+    text-align: center;
+  }
+  .fact dd {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+  .fact dt {
+    color: var(--color-text-muted);
+  }
+</style>

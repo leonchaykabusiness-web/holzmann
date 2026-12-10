@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Kontakt"
+  description="So erreichen Sie die Tischlerei Holzmann in Berlin-Kreuzberg: Adresse, Telefon, E-Mail und Öffnungszeiten."
+>
+  <section class="section">
+    <div class="container">
+      <h1>Kontakt</h1>
+      <p class="lead">
+        Rufen Sie an, schreiben Sie uns oder kommen Sie in der Werkstatt
+        vorbei. Für ein Aufmaß vereinbaren wir gern einen Termin bei Ihnen.
+      </p>
+
+      <div class="card-grid">
+        <div class="card">
+          <h2 class="card-title">Werkstatt</h2>
+          <address>
+            {site.name}<br />
+            {site.address.street}<br />
+            {site.address.city}
+          </address>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Telefon & E-Mail</h2>
+          <p>
+            Tel. {site.phone}<br />
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Öffnungszeiten</h2>
+          <ul class="plain-list">
+            {site.openingHours.map((line) => <li>{line}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Platzhalter: Das abgesicherte Kontaktformular folgt im nächsten Schritt. -->
+      <div class="card form-placeholder">
+        <h2 class="card-title">Anfrage-Formular</h2>
+        <p>Das Online-Formular ist in Arbeit. Bis dahin erreichen Sie uns per E-Mail oder Telefon.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lead {
+    margin-bottom: 2rem;
+  }
+  .card-title {
+    font-size: 1.25rem;
+  }
+  address {
+    font-style: normal;
+  }
+  .plain-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .form-placeholder {
+    margin-top: 1.25rem;
+    background: var(--color-accent-soft);
+  }
+</style>

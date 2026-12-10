@@ -1,0 +1,52 @@
+---
+import { site } from '../data/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer-name">{site.name}</p>
+      <p>
+        {site.address.street}<br />
+        {site.address.city}
+      </p>
+    </div>
+    <div>
+      <p>
+        <a href={`mailto:${site.email}`}>{site.email}</a><br />
+        Tel. {site.phone}
+      </p>
+    </div>
+    <p class="disclaimer">
+      © {year} · Fiktives Unternehmen, Portfolio-Projekt von Leon Chayka.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 4rem;
+    background: var(--color-dark);
+    color: var(--color-on-dark);
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 3rem;
+    padding-block: 2.5rem;
+  }
+  .footer-name {
+    font-family: var(--font-heading);
+    font-weight: 700;
+  }
+  a {
+    color: inherit;
+  }
+  .disclaimer {
+    flex-basis: 100%;
+    font-size: 0.875rem;
+    opacity: 0.75;
+  }
+</style>

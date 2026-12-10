@@ -1,16 +1,81 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+
+const highlights = [
+  {
+    title: 'Maßanfertigung',
+    text: 'Schränke, Regale und Tische, die genau in Ihren Raum passen – auch in Altbau-Nischen und unter Dachschrägen.',
+  },
+  {
+    title: 'Regionales Holz',
+    text: 'Wir verarbeiten bevorzugt Eiche, Buche und Kiefer aus Brandenburger Forstwirtschaft.',
+  },
+  {
+    title: 'Alles aus einer Hand',
+    text: 'Von der ersten Skizze über die Fertigung in unserer Werkstatt bis zur Montage bei Ihnen zu Hause.',
+  },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout
+  title={site.name}
+  description="Tischlerei Holzmann in Berlin-Kreuzberg: Möbel nach Maß, Innenausbau und Reparaturen aus Meisterhand."
+>
+  <section class="hero">
+    <div class="container">
+      <p class="eyebrow">Meisterbetrieb in Berlin-Kreuzberg</p>
+      <h1>Möbel, die zu Ihnen passen.</h1>
+      <p class="lead">
+        Wir planen und bauen Möbel nach Maß, übernehmen den Innenausbau und
+        reparieren, was Ihnen lieb ist – handwerklich sauber und mit Holz aus
+        der Region.
+      </p>
+      <a class="button" href="/kontakt">Projekt anfragen</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>Warum Holzmann?</h2>
+      <div class="card-grid">
+        {
+          highlights.map((item) => (
+            <article class="card">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta">
+    <div class="container">
+      <h2>Sie haben eine Idee?</h2>
+      <p>Erzählen Sie uns davon – wir melden uns innerhalb von zwei Werktagen.</p>
+      <a class="button" href="/kontakt">Kontakt aufnehmen</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-block: 4.5rem 3.5rem;
+    background: var(--color-accent-soft);
+  }
+  .eyebrow {
+    font-weight: 600;
+    color: var(--color-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.875rem;
+  }
+  .hero .lead {
+    margin-bottom: 1.75rem;
+  }
+  .cta {
+    text-align: center;
+  }
+</style>
