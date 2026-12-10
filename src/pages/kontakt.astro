@@ -1,6 +1,63 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
+import {
+  HONEYPOT_FIELD,
+  validateContact,
+  type ContactErrors,
+  type ContactValues,
+} from '../lib/contact';
+import { deliverInquiry } from '../lib/inquiry';
+import { contactLimiter } from '../lib/limits';
+
+// Diese Seite läuft auf dem Server, weil sie Formulardaten verarbeiten muss.
+export const prerender = false;
+
+let errors: ContactErrors = {};
+let values: ContactValues = {};
+let formMessage = '';
+const sent = Astro.url.searchParams.get('gesendet') === '1';
+
+if (Astro.request.method === 'POST') {
+  if (!contactLimiter.allow(Astro.clientAddress)) {
+    Astro.response.status = 429;
+    formMessage =
+      'Sie haben in kurzer Zeit sehr viele Anfragen gesendet. Bitte versuchen Sie es in einigen Minuten erneut.';
+  } else {
+    let formData: FormData | null = null;
+    try {
+      formData = await Astro.request.formData();
+    } catch {
+      Astro.response.status = 400;
+      formMessage = 'Die Anfrage konnte nicht gelesen werden. Bitte versuchen Sie es erneut.';
+    }
+
+    if (formData) {
+      const result = validateContact(formData);
+
+      if (result.status === 'ok') {
+        await deliverInquiry(result.data);
+      }
+
+      if (result.status === 'ok' || result.status === 'spam') {
+        // Auch bei Spam zeigen wir "Danke", damit Bots nicht merken, dass sie
+        // erkannt wurden. Weiterleitung nach dem Absenden (Post/Redirect/Get)
+        // verhindert doppeltes Absenden beim Neuladen der Seite.
+        return Astro.redirect('/kontakt?gesendet=1#formular', 303);
+      }
+
+      Astro.response.status = 400;
+      errors = result.errors;
+      values = result.values;
+      formMessage = 'Bitte prüfen Sie die markierten Felder.';
+    }
+  }
+}
+
+const fieldIds = (field: keyof ContactErrors) => ({
+  invalid: errors[field] ? ('true' as const) : undefined,
+  describedBy: errors[field] ? `${field}-fehler` : undefined,
+});
 ---
 
 <BaseLayout
@@ -39,10 +96,123 @@ import { site } from '../data/site';
         </div>
       </div>
 
-      <!-- Platzhalter: Das abgesicherte Kontaktformular folgt im nächsten Schritt. -->
-      <div class="card form-placeholder">
-        <h2 class="card-title">Anfrage-Formular</h2>
-        <p>Das Online-Formular ist in Arbeit. Bis dahin erreichen Sie uns per E-Mail oder Telefon.</p>
+      <div class="card form-card" id="formular">
+        <h2 class="card-title">Anfrage senden</h2>
+
+        {
+          sent ? (
+            <p class="notice notice-success" role="status">
+              Vielen Dank für Ihre Anfrage! Wir melden uns innerhalb von zwei
+              Werktagen bei Ihnen.
+            </p>
+          ) : (
+            <form method="post" action="/kontakt#formular" novalidate>
+              {formMessage && (
+                <p class="notice notice-error" role="alert">
+                  {formMessage}
+                </p>
+              )}
+
+              <div class="field">
+                <label for="name">Name *</label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  required
+                  minlength="2"
+                  maxlength="100"
+                  value={values.name}
+                  aria-invalid={fieldIds('name').invalid}
+                  aria-describedby={fieldIds('name').describedBy}
+                />
+                {errors.name && <p class="field-error" id="name-fehler">{errors.name}</p>}
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="email">E-Mail *</label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autocomplete="email"
+                    required
+                    maxlength="254"
+                    value={values.email}
+                    aria-invalid={fieldIds('email').invalid}
+                    aria-describedby={fieldIds('email').describedBy}
+                  />
+                  {errors.email && <p class="field-error" id="email-fehler">{errors.email}</p>}
+                </div>
+
+                <div class="field">
+                  <label for="phone">Telefon (optional)</label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    autocomplete="tel"
+                    maxlength="30"
+                    value={values.phone}
+                    aria-invalid={fieldIds('phone').invalid}
+                    aria-describedby={fieldIds('phone').describedBy}
+                  />
+                  {errors.phone && <p class="field-error" id="phone-fehler">{errors.phone}</p>}
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="message">Ihr Anliegen *</label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="6"
+                  required
+                  minlength="10"
+                  maxlength="2000"
+                  aria-invalid={fieldIds('message').invalid}
+                  aria-describedby={fieldIds('message').describedBy}
+                >{values.message}</textarea>
+                {errors.message && <p class="field-error" id="message-fehler">{errors.message}</p>}
+              </div>
+
+              {/* Honeypot: für Menschen unsichtbar und nicht per Tab erreichbar. */}
+              <div class="honeypot" aria-hidden="true">
+                <label for={HONEYPOT_FIELD}>Bitte leer lassen</label>
+                <input
+                  id={HONEYPOT_FIELD}
+                  name={HONEYPOT_FIELD}
+                  type="text"
+                  tabindex="-1"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="field checkbox-field">
+                <input
+                  id="privacy"
+                  name="privacy"
+                  type="checkbox"
+                  required
+                  checked={values.privacy === 'on'}
+                  aria-invalid={fieldIds('privacy').invalid}
+                  aria-describedby={fieldIds('privacy').describedBy}
+                />
+                <label for="privacy">
+                  Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner
+                  Anfrage gespeichert und verarbeitet werden. Die Daten werden
+                  nicht an Dritte weitergegeben und nach Abschluss gelöscht. *
+                </label>
+                {errors.privacy && <p class="field-error" id="privacy-fehler">{errors.privacy}</p>}
+              </div>
+
+              <button class="button" type="submit">Anfrage senden</button>
+              <p class="hint">* Pflichtfeld</p>
+            </form>
+          )
+        }
       </div>
     </div>
   </section>
@@ -63,8 +233,97 @@ import { site } from '../data/site';
     padding: 0;
     list-style: none;
   }
-  .form-placeholder {
+  .form-card {
     margin-top: 1.25rem;
-    background: var(--color-accent-soft);
+    max-width: 46rem;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1.1rem;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0 1rem;
+  }
+  label {
+    font-weight: 600;
+  }
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  textarea {
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+  }
+  textarea {
+    resize: vertical;
+  }
+  [aria-invalid='true'] {
+    border-color: #b3261e;
+  }
+  .checkbox-field {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 0.35rem 0.6rem;
+  }
+  .checkbox-field input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.2rem;
+    accent-color: var(--color-primary);
+  }
+  .checkbox-field label {
+    font-weight: 400;
+    font-size: 0.95rem;
+  }
+  .checkbox-field .field-error {
+    grid-column: 2;
+  }
+  .field-error {
+    margin: 0;
+    color: #b3261e;
+    font-size: 0.9rem;
+  }
+  .notice {
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius);
+  }
+  .notice-error {
+    background: #fbe9e7;
+    color: #8c1d18;
+  }
+  .notice-success {
+    margin: 0;
+    background: #e8f3ea;
+    color: #1d5b2b;
+  }
+  button {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .hint {
+    margin: 0.75rem 0 0;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+  /* Nicht mit display:none verstecken: Manche Bots erkennen das und lassen
+     das Feld dann leer. Stattdessen aus dem sichtbaren Bereich schieben. */
+  .honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
 </style>
