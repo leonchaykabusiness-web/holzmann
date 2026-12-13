@@ -39,9 +39,10 @@ npm run build    # Produktions-Build nach ./dist
 ```text
 security-headers.mjs   Sicherheits-Header (CSP usw.) für alle Seiten
 src/
-├── pages/            Seiten: Start, Leistungen, Über uns, KI-Assistent, Kontakt
+├── pages/            Seiten: Start, Leistungen, Über uns, KI-Assistent, Kontakt,
+│                     Impressum, Datenschutz
 ├── components/       Kopf- und Fußzeile
-├── layouts/          Grundgerüst jeder Seite
+├── layouts/          Grundgerüst jeder Seite, Vorlage für Rechtstexte
 ├── data/site.ts      Firmendaten an einer Stelle
 └── lib/
     ├── contact.ts        Prüfregeln, Honeypot, Rate-Limiter
@@ -150,9 +151,13 @@ gelten so für statische Seiten und das Kontaktformular.
 - [ ] **KI-Assistent freischalten:** Console-Organisation mit dem Claude-Plan
       verknüpfen (monatliches API-Guthaben), API-Schlüssel als geheime
       Umgebungsvariable `ANTHROPIC_API_KEY` in Vercel eintragen.
-- [ ] Datenschutzerklärung und Impressum (bei einer echten Firma Pflicht).
-      Darin auch: Resend und Anthropic sind US-Anbieter; für eine echte Firma wäre ein
-      Vertrag zur Auftragsverarbeitung (AVV) nötig.
+- [x] Datenschutzerklärung und Impressum (`/datenschutz`, `/impressum`),
+      deutlich als Demo-Projekt gekennzeichnet. Dabei korrigiert: Der
+      Einwilligungstext im Kontaktformular behauptete „keine Weitergabe an
+      Dritte“, obwohl die Mail über Resend läuft.
+- [ ] Für einen echten Betrieb zusätzlich: Verträge zur Auftragsverarbeitung
+      (AVV) mit Vercel, Resend und Anthropic (alle US-Anbieter) und eine
+      juristische Prüfung der Rechtstexte.
 
 ### Konten und Infrastruktur
 

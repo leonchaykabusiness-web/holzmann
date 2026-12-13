@@ -1,0 +1,42 @@
+---
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { site } from '../data/site';
+---
+
+<LegalLayout
+  title="Impressum"
+  description="Impressum der Tischlerei Holzmann (fiktives Unternehmen, Portfolio-Projekt)."
+  updated="Dezember 2026"
+>
+  <h2>Angaben zum Betrieb</h2>
+  <p>
+    {site.name}<br />
+    Inhaberin: Anna Holzmann, Tischlermeisterin<br />
+    {site.address.street}<br />
+    {site.address.city}
+  </p>
+
+  <h2>Kontakt</h2>
+  <p>
+    Telefon: {site.phone}<br />
+    E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
+  </p>
+
+  <h2>Berufsrechtliche Angaben</h2>
+  <p>
+    Berufsbezeichnung: Tischlermeisterin (verliehen in Deutschland)<br />
+    Eingetragen in die Handwerksrolle der Handwerkskammer Berlin<br />
+    Umsatzsteuer-ID: DE000000000 (Platzhalter)
+  </p>
+
+  <h2>Verantwortlich für die Inhalte</h2>
+  <p>Anna Holzmann, Anschrift wie oben.</p>
+
+  <h2>Über dieses Demo-Projekt</h2>
+  <p>
+    Website, Gestaltung und Programmierung: Leon Chayka, im Rahmen eines
+    Portfolio-Projekts, entwickelt mit Unterstützung von Claude Code. Alle
+    Angaben zum Betrieb oben sind erfunden; unter den genannten Kontaktdaten
+    ist niemand erreichbar.
+  </p>
+</LegalLayout>

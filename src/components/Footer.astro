@@ -19,6 +19,10 @@ const year = new Date().getFullYear();
         Tel. {site.phone}
       </p>
     </div>
+    <nav class="legal-links" aria-label="Rechtliches">
+      <a href="/impressum">Impressum</a>
+      <a href="/datenschutz">Datenschutz</a>
+    </nav>
     <p class="disclaimer">
       © {year} · Fiktives Unternehmen, Portfolio-Projekt von Leon Chayka.
     </p>
@@ -43,6 +47,11 @@ const year = new Date().getFullYear();
   }
   a {
     color: inherit;
+  }
+  .legal-links {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
   }
   .disclaimer {
     flex-basis: 100%;

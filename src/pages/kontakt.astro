@@ -218,8 +218,9 @@ const fieldIds = (field: keyof ContactErrors) => ({
                 />
                 <label for="privacy">
                   Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner
-                  Anfrage gespeichert und verarbeitet werden. Die Daten werden
-                  nicht an Dritte weitergegeben und nach Abschluss gelöscht. *
+                  Anfrage verarbeitet und per E-Mail-Dienst (Resend) zugestellt
+                  werden. Sie werden nach Abschluss gelöscht. Mehr in der
+                  <a href="/datenschutz">Datenschutzerklärung</a>. *
                 </label>
                 {errors.privacy && <p class="field-error" id="privacy-fehler">{errors.privacy}</p>}
               </div>

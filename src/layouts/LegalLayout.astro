@@ -1,0 +1,70 @@
+---
+// Gemeinsames Gerüst für Impressum und Datenschutzerklärung:
+// schlichte, gut lesbare Textseite mit Hinweis auf das Demo-Projekt.
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  updated: string;
+}
+
+const { title, description, updated } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="eyebrow">Rechtliches</p>
+      <h1>{title}</h1>
+      <p class="demo-note">
+        <strong>Demo-Projekt:</strong> Die Tischlerei Holzmann ist ein fiktives
+        Unternehmen. Diese Website ist ein Portfolio-Projekt von Leon Chayka.
+        Name, Adresse und Kontaktdaten des Betriebs sind erfunden. Die Texte
+        zeigen, wie die Angaben für einen echten Betrieb aussehen würden, und
+        ersetzen keine Rechtsberatung.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container narrow legal">
+      <slot />
+      <p class="updated">Stand: {updated}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    background: var(--color-accent-soft);
+  }
+  .narrow {
+    max-width: 46rem;
+  }
+  .demo-note {
+    margin: 1rem 0 0;
+    padding: 0.85rem 1rem;
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    font-size: 0.95rem;
+  }
+  .legal :global(h2) {
+    margin-top: 2.25rem;
+    font-size: 1.35rem;
+  }
+  .legal :global(h3) {
+    margin-top: 1.5rem;
+    font-size: 1.1rem;
+  }
+  .legal :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .updated {
+    margin-top: 2.5rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+</style>
