@@ -35,6 +35,7 @@ npm run build    # Produktions-Build nach ./dist
 ## Projektstruktur
 
 ```text
+security-headers.mjs   Sicherheits-Header (CSP usw.) für alle Seiten
 src/
 ├── pages/            Seiten: Start, Leistungen, Über uns, Kontakt
 ├── components/       Kopf- und Fußzeile
@@ -68,6 +69,7 @@ Server** jedes Feld noch einmal geprüft.
 | **Header Injection** | Zeilenumbrüche in Name/Telefon könnten später eigene E-Mail-Header erzeugen | Steuerzeichen in Name sind verboten, Telefon erlaubt nur Ziffern und `+ ( ) / -` | `src/lib/contact.ts` |
 | **Spam-Bots** | Formular wird automatisiert vollgeschrieben | Verstecktes Lockvogel-Feld („Honeypot“); Bots bekommen trotzdem „Danke“ angezeigt, damit sie nicht merken, dass sie erkannt wurden | `src/lib/contact.ts`, `kontakt.astro` |
 | **Massenanfragen / Missbrauch** | Ein Absender schickt hunderte Anfragen | Rate-Limit: 5 Anfragen pro IP-Adresse in 10 Minuten, danach `429` | `src/lib/limits.ts` |
+| **Eingeschleuster Code allgemein, Clickjacking** | Fremde Skripte werden geladen oder die Seite wird unsichtbar in eine fremde Seite eingebettet | Sicherheits-Header: `Content-Security-Policy` (nur eigene Skripte/Styles, keine Einbettung), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. CSS wird als Datei statt inline ausgeliefert, damit die CSP keine Ausnahme braucht | `security-headers.mjs`, `astro.config.mjs` |
 | **Doppeltes Absenden** | Neuladen der Seite schickt das Formular erneut | Weiterleitung nach dem Absenden (Post/Redirect/Get, `303`) | `kontakt.astro` |
 | **Geheimnisse im Repository** | API-Keys landen öffentlich auf GitHub | `.env*`, `*.pem`, `*.key` sind in `.gitignore`; Keys kommen nur in Vercel-Umgebungsvariablen | `.gitignore` |
 | **Datenschutz (DSGVO)** | Personenbezogene Daten in Logs | Log enthält nur maskierte E-Mail (`m***@example.com`) und Textlänge, nicht den Inhalt; Server in Frankfurt; Einwilligungs-Checkbox | `src/lib/inquiry.ts` |
@@ -82,6 +84,7 @@ Server** jedes Feld noch einmal geprüft.
 | Live: ungültige Eingaben | `400`, Fehlermeldungen pro Feld |
 | Live: `"><script>alert(1)</script>` im Namen und `</textarea><script>` in der Nachricht | Wird als `&quot;>` bzw. `&lt;script&gt;` ausgegeben – kein Ausbruch aus dem Feld möglich |
 | Live: HTTPS | Automatische Weiterleitung, HSTS gesetzt (von Vercel) |
+| Lokal: alle statischen Seiten mit aktiver CSP im Browser | Darstellung korrekt, keine CSP-Verstöße in der Konsole |
 | `npm audit` | 8 Funde (4 mittel, 4 hoch) – Bewertung siehe unten |
 
 ### Bewertung der `npm audit`-Funde
@@ -103,6 +106,15 @@ auf deutlich ältere Hauptversionen, die mehr Risiko bringen als die Funde selbs
 Stattdessen: Abhängigkeiten regelmäßig auf neue Versionen aktualisieren und
 `npm audit` erneut ausführen.
 
+### Befund und Behebung: fehlende Sicherheits-Header
+
+Bei der ersten Prüfung sendete die Seite außer HSTS keine Schutz-Header.
+Ein Eintrag in `vercel.json` reichte nicht: Der Astro-Vercel-Adapter erzeugt eine
+eigene Vercel-Konfiguration und übernimmt `headers` aus `vercel.json` nicht. Die
+Header werden deshalb über eine kleine Astro-Integration
+(`security-headers.mjs`) direkt in die erzeugte Konfiguration geschrieben und
+gelten so für statische Seiten und das Kontaktformular.
+
 ### Bekannte Grenzen
 
 - **Rate-Limit im Arbeitsspeicher:** Vercel kann mehrere Server-Instanzen
@@ -115,11 +127,6 @@ Stattdessen: Abhängigkeiten regelmäßig auf neue Versionen aktualisieren und
 
 ### Offene Punkte
 
-- [ ] **Sicherheits-Header fehlen** (Befund dieser Prüfung): Die Seite sendet außer
-      HSTS keine weiteren Schutz-Header. Geplant: `Content-Security-Policy`,
-      `X-Content-Type-Options: nosniff`, `Referrer-Policy`,
-      `Permissions-Policy` und Schutz vor Einbettung in fremde Seiten
-      (`frame-ancestors`).
 - [ ] **E-Mail-Versand** der Anfragen über Resend (EU-Region); API-Key nur als
       Umgebungsvariable in Vercel.
 - [ ] Datenschutzerklärung und Impressum (bei einer echten Firma Pflicht).
