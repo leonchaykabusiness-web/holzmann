@@ -1,21 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../data/site';
+import Icon from '../components/Icon.astro';
+import HeroIllustration from '../components/HeroIllustration.astro';
+import ProjectArt from '../components/ProjectArt.astro';
+import { site, services, processSteps, projects } from '../data/site';
 
-const highlights = [
-  {
-    title: 'Maßanfertigung',
-    text: 'Schränke, Regale und Tische, die genau in Ihren Raum passen – auch in Altbau-Nischen und unter Dachschrägen.',
-  },
-  {
-    title: 'Regionales Holz',
-    text: 'Wir verarbeiten bevorzugt Eiche, Buche und Kiefer aus Brandenburger Forstwirtschaft.',
-  },
-  {
-    title: 'Alles aus einer Hand',
-    text: 'Von der ersten Skizze über die Fertigung in unserer Werkstatt bis zur Montage bei Ihnen zu Hause.',
-  },
-];
+const trust = [
+  { icon: 'check', text: 'Meisterbetrieb seit 1987' },
+  { icon: 'tree', text: 'Holz aus Brandenburg' },
+  { icon: 'ruler', text: 'Aufmaß vor Ort' },
+] as const;
 ---
 
 <BaseLayout
@@ -23,27 +17,74 @@ const highlights = [
   description="Tischlerei Holzmann in Berlin-Kreuzberg: Möbel nach Maß, Innenausbau und Reparaturen aus Meisterhand."
 >
   <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <p class="eyebrow">Tischlerei in Berlin-Kreuzberg</p>
+        <h1>Möbel, die zu Ihnen passen.</h1>
+        <p class="lead">
+          Wir planen und bauen Möbel nach Maß, übernehmen den Innenausbau und
+          reparieren, was Ihnen lieb ist – handwerklich sauber und mit Holz aus
+          der Region.
+        </p>
+        <div class="actions">
+          <a class="button" href="/kontakt">Projekt anfragen</a>
+          <a class="button button-ghost" href="/leistungen">Unsere Leistungen</a>
+        </div>
+        <ul class="trust">
+          {
+            trust.map((item) => (
+              <li>
+                <Icon name={item.icon} size={20} />
+                {item.text}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <HeroIllustration />
+    </div>
+  </section>
+
+  <section class="section section-alt">
     <div class="container">
-      <p class="eyebrow">Meisterbetrieb in Berlin-Kreuzberg</p>
-      <h1>Möbel, die zu Ihnen passen.</h1>
-      <p class="lead">
-        Wir planen und bauen Möbel nach Maß, übernehmen den Innenausbau und
-        reparieren, was Ihnen lieb ist – handwerklich sauber und mit Holz aus
-        der Region.
-      </p>
-      <a class="button" href="/kontakt">Projekt anfragen</a>
+      <div class="section-head">
+        <p class="eyebrow">Leistungen</p>
+        <h2>Vom einzelnen Regal bis zum ganzen Innenausbau</h2>
+      </div>
+      <div class="service-grid">
+        {
+          services.map((service) => (
+            <a class="card service" href="/leistungen">
+              <span class="service-icon">
+                <Icon name={service.icon} />
+              </span>
+              <h3>{service.title}</h3>
+              <p>{service.text}</p>
+            </a>
+          ))
+        }
+      </div>
     </div>
   </section>
 
   <section class="section">
     <div class="container">
-      <h2>Warum Holzmann?</h2>
-      <div class="card-grid">
+      <div class="section-head">
+        <p class="eyebrow">Aus der Werkstatt</p>
+        <h2>Ausgewählte Projekte</h2>
+        <p class="muted">Drei Arbeiten aus dem letzten Jahr – jedes Stück ein Einzelstück.</p>
+      </div>
+      <div class="project-grid">
         {
-          highlights.map((item) => (
-            <article class="card">
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
+          projects.map((project) => (
+            <article class="card project">
+              <ProjectArt art={project.art} label={`Zeichnung: ${project.title}`} />
+              <div class="project-body">
+                <h3>{project.title}</h3>
+                <p class="project-meta">
+                  {project.place} · {project.wood}
+                </p>
+              </div>
             </article>
           ))
         }
@@ -51,31 +92,200 @@ const highlights = [
     </div>
   </section>
 
-  <section class="section cta">
+  <section class="section section-alt">
     <div class="container">
-      <h2>Sie haben eine Idee?</h2>
-      <p>Erzählen Sie uns davon – wir melden uns innerhalb von zwei Werktagen.</p>
-      <a class="button" href="/kontakt">Kontakt aufnehmen</a>
+      <div class="section-head">
+        <p class="eyebrow">So arbeiten wir</p>
+        <h2>In vier Schritten zu Ihrem Möbel</h2>
+      </div>
+      <ol class="steps">
+        {
+          processSteps.map((step, index) => (
+            <li>
+              <span class="step-number" aria-hidden="true">{index + 1}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta">
+        <div>
+          <h2>Sie haben eine Idee?</h2>
+          <p>Erzählen Sie uns davon – wir melden uns innerhalb von zwei Werktagen.</p>
+        </div>
+        <div class="actions">
+          <a class="button button-light" href="/kontakt">Kontakt aufnehmen</a>
+          <a class="phone" href={`tel:${site.phone.replace(/\s/g, '')}`}>Tel. {site.phone}</a>
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .hero {
-    padding-block: 4.5rem 3.5rem;
-    background: var(--color-accent-soft);
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+    background:
+      radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.55), transparent 45%),
+      var(--color-accent-soft);
   }
-  .eyebrow {
-    font-weight: 600;
-    color: var(--color-primary);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    font-size: 0.875rem;
+  .hero-grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 52rem) {
+    .hero-grid {
+      grid-template-columns: 1.1fr 1fr;
+    }
   }
   .hero .lead {
     margin-bottom: 1.75rem;
   }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+  .trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+  }
+  .trust li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .trust :global(.icon) {
+    color: var(--color-primary);
+  }
+
+  .muted {
+    color: var(--color-text-muted);
+  }
+
+  /* Leistungen */
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.25rem;
+  }
+  .service {
+    color: inherit;
+    text-decoration: none;
+  }
+  .service:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+  .service-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-accent-soft);
+    color: var(--color-primary);
+  }
+  .service p {
+    color: var(--color-text-muted);
+  }
+
+  /* Projekte */
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1.5rem;
+  }
+  .project {
+    padding: 0;
+    overflow: hidden;
+  }
+  .project-body {
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+  .project-body h3 {
+    margin-bottom: 0.35rem;
+  }
+  .project-meta {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+  }
+
+  /* Ablauf */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 2rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .step-number {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 0.9rem;
+    border-radius: 50%;
+    border: 2px solid var(--color-primary);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+  .steps p {
+    color: var(--color-text-muted);
+  }
+
+  /* Abschluss-Box mit Holzmaserung aus reinem CSS */
   .cta {
-    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 2rem;
+    padding: clamp(2rem, 5vw, 3.5rem);
+    border-radius: var(--radius-lg);
+    color: var(--color-on-dark);
+    background:
+      repeating-linear-gradient(
+        172deg,
+        rgb(255 255 255 / 0.035) 0 2px,
+        transparent 2px 14px
+      ),
+      linear-gradient(135deg, #5b3a1e, var(--color-dark));
+  }
+  .cta h2 {
+    color: #fff;
+  }
+  .cta p {
+    margin: 0;
+    opacity: 0.85;
+  }
+  .button-light {
+    background: var(--color-on-dark);
+    color: var(--color-dark);
+  }
+  .button-light:hover {
+    background: #fff;
+  }
+  .phone {
+    color: var(--color-on-dark);
+    font-weight: 600;
   }
 </style>

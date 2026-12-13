@@ -1,20 +1,28 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
 
 const facts = [
   { value: '1987', label: 'gegründet in Kreuzberg' },
   { value: '6', label: 'Tischlerinnen und Tischler' },
   { value: '2', label: 'Auszubildende pro Jahr' },
 ];
+
+const values = [
+  { icon: 'tree', title: 'Ehrliches Material', text: 'Massivholz aus der Region statt Spanplatte mit Folie.' },
+  { icon: 'hammer', title: 'Reparieren statt wegwerfen', text: 'Was sich aufarbeiten lässt, arbeiten wir auf.' },
+  { icon: 'check', title: 'Feste Zusagen', text: 'Festpreis-Angebote und Termine, auf die Sie sich verlassen können.' },
+] as const;
 ---
 
 <BaseLayout
   title="Über uns"
   description="Die Tischlerei Holzmann ist ein Familienbetrieb in Berlin-Kreuzberg – seit 1987 mit Werkstatt im Hinterhof."
 >
-  <section class="section">
+  <section class="page-hero">
     <div class="container narrow">
-      <h1>Über uns</h1>
+      <p class="eyebrow">Über uns</p>
+      <h1>Familienbetrieb seit 1987</h1>
       <p class="lead">
         Die Tischlerei Holzmann ist ein Familienbetrieb in zweiter Generation.
         Unsere Werkstatt liegt in einem Kreuzberger Hinterhof – mitten in der
@@ -33,7 +41,29 @@ const facts = [
     </div>
   </section>
 
-  <section class="section facts">
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Wofür wir stehen</p>
+        <h2>Unsere Werte</h2>
+      </div>
+      <div class="card-grid">
+        {
+          values.map((value) => (
+            <article class="card value">
+              <span class="value-icon">
+                <Icon name={value.icon} />
+              </span>
+              <h3>{value.title}</h3>
+              <p>{value.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt facts">
     <div class="container">
       <dl class="card-grid">
         {
@@ -50,6 +80,26 @@ const facts = [
 </BaseLayout>
 
 <style>
+  .page-hero {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    background: var(--color-accent-soft);
+  }
+  .page-hero p:last-child {
+    margin-bottom: 0;
+  }
+  .value-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-accent-soft);
+    color: var(--color-primary);
+  }
+  .value p {
+    color: var(--color-text-muted);
+  }
   .narrow {
     max-width: 46rem;
   }

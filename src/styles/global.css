@@ -18,10 +18,14 @@
   --color-on-dark: #f5efe6;
 
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: Georgia, 'Times New Roman', serif;
+  /* Elegante Serifenschriften, die auf Mac/Windows schon installiert sind. */
+  --font-heading: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
 
   --radius: 0.5rem;
-  --max-width: 68rem;
+  --radius-lg: 1rem;
+  --shadow: 0 1px 2px rgb(43 33 24 / 0.06), 0 8px 24px rgb(43 33 24 / 0.06);
+  --shadow-hover: 0 2px 4px rgb(43 33 24 / 0.08), 0 16px 36px rgb(43 33 24 / 0.1);
+  --max-width: 72rem;
 }
 
 *,
@@ -52,7 +56,8 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
+  font-size: clamp(2.2rem, 5.5vw, 3.6rem);
+  letter-spacing: -0.01em;
 }
 
 h2 {
@@ -84,7 +89,28 @@ img {
 }
 
 .section {
-  padding-block: 3rem;
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+}
+
+/* Abschnitt mit leicht abgesetztem Hintergrund */
+.section-alt {
+  background: var(--color-surface);
+  border-block: 1px solid var(--color-border);
+}
+
+.section-head {
+  max-width: 42rem;
+  margin-bottom: 2.25rem;
+}
+
+/* Kleine Überschrift über der eigentlichen Überschrift */
+.eyebrow {
+  margin-bottom: 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
 }
 
 .lead {
@@ -107,6 +133,30 @@ img {
   background: var(--color-primary-hover);
 }
 
+/* Zweitrangiger Button: nur Rahmen */
+.button-ghost {
+  background: transparent;
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 2px var(--color-border);
+}
+
+.button-ghost:hover {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.button,
+.card {
+  transition: background-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+/* Wer in den Systemeinstellungen "Bewegung reduzieren" wählt, bekommt keine Animationen. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
@@ -117,7 +167,8 @@ img {
   padding: 1.5rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
 }
 
 .card p:last-child {
