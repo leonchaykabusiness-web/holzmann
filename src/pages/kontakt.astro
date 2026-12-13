@@ -8,6 +8,7 @@ import {
   type ContactValues,
 } from '../lib/contact';
 import { deliverInquiry } from '../lib/inquiry';
+import { RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL } from 'astro:env/server';
 import { contactLimiter } from '../lib/limits';
 
 // Diese Seite läuft auf dem Server, weil sie Formulardaten verarbeiten muss.
@@ -35,21 +36,35 @@ if (Astro.request.method === 'POST') {
     if (formData) {
       const result = validateContact(formData);
 
+      let deliveryFailed = false;
       if (result.status === 'ok') {
-        await deliverInquiry(result.data);
+        try {
+          await deliverInquiry(result.data, {
+            apiKey: RESEND_API_KEY,
+            to: CONTACT_TO_EMAIL,
+            from: CONTACT_FROM_EMAIL,
+          });
+        } catch {
+          deliveryFailed = true;
+        }
       }
 
-      if (result.status === 'ok' || result.status === 'spam') {
+      if (deliveryFailed && result.status === 'ok') {
+        // Eingaben behalten, damit niemand alles neu tippen muss.
+        Astro.response.status = 502;
+        values = { ...result.data, privacy: 'on' };
+        formMessage = `Ihre Anfrage konnte gerade nicht versendet werden. Bitte versuchen Sie es später erneut oder rufen Sie uns an: ${site.phone}`;
+      } else if (result.status === 'ok' || result.status === 'spam') {
         // Auch bei Spam zeigen wir "Danke", damit Bots nicht merken, dass sie
         // erkannt wurden. Weiterleitung nach dem Absenden (Post/Redirect/Get)
         // verhindert doppeltes Absenden beim Neuladen der Seite.
         return Astro.redirect('/kontakt?gesendet=1#formular', 303);
+      } else if (result.status === 'invalid') {
+        Astro.response.status = 400;
+        errors = result.errors;
+        values = result.values;
+        formMessage = 'Bitte prüfen Sie die markierten Felder.';
       }
-
-      Astro.response.status = 400;
-      errors = result.errors;
-      values = result.values;
-      formMessage = 'Bitte prüfen Sie die markierten Felder.';
     }
   }
 }

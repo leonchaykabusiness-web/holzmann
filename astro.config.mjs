@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import securityHeaders from './security-headers.mjs';
 
@@ -17,6 +17,23 @@ export default defineConfig({
     // So kann die Content-Security-Policy (security-headers.mjs) mit `style-src 'self'`
     // eingeschleuste Inline-Styles komplett verbieten.
     inlineStylesheets: 'never',
+  },
+  // Umgebungsvariablen für den E-Mail-Versand. Astro prüft beim Start, dass
+  // sie das richtige Format haben. `access: 'secret'` heißt: Die Werte landen
+  // nie im Code, der an den Browser geht, und werden erst zur Laufzeit gelesen.
+  // Gesetzt werden sie in Vercel (Settings → Environment Variables).
+  env: {
+    schema: {
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Empfänger der Anfragen (bewusst nicht im Code: privat).
+      CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Absender. Ohne eigene Domain bei Resend nur diese Test-Adresse möglich.
+      CONTACT_FROM_EMAIL: envField.string({
+        context: 'server',
+        access: 'secret',
+        default: 'Tischlerei Holzmann <onboarding@resend.dev>',
+      }),
+    },
   },
   security: {
     // Schutz vor CSRF: Formulare werden nur angenommen, wenn sie von unserer
