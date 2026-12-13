@@ -1,43 +1,145 @@
-# Astro Starter Kit: Minimal
+# Tischlerei Holzmann – Website
+
+Website für die **fiktive** Berliner Tischlerei Holzmann. Portfolio-Projekt mit
+Schwerpunkt auf **sicherer Webentwicklung**: Ein öffentliches Kontaktformular ist
+die typische Angriffsfläche einer kleinen Firmenwebsite – hier ist es bewusst
+abgesichert, getestet und die Prüfung ist unten dokumentiert.
+
+**Live:** https://holzmann.leonchayka.de
+
+> Firma, Adresse und Telefonnummer sind ausgedacht. Anfragen über das Formular
+> werden aktuell nicht per E-Mail zugestellt (siehe „Offene Punkte“).
+
+## Technik
+
+| Baustein | Wofür |
+| --- | --- |
+| [Astro 7](https://astro.build) + TypeScript | Seiten werden beim Bauen als fertiges HTML erzeugt. Nur `/kontakt` läuft auf dem Server. |
+| [Zod](https://zod.dev) | Serverseitige Prüfung aller Formulareingaben |
+| [Vitest](https://vitest.dev) | Automatische Tests der Prüflogik |
+| [Vercel](https://vercel.com) (Region Frankfurt, `fra1`) | Hosting; jeder Push auf `main` wird automatisch veröffentlicht |
+| Cloudflare DNS | Domain `leonchayka.de`, Eintrag `holzmann` zeigt auf Vercel |
+
+## Lokal starten
+
+Voraussetzung: Node.js 22 oder neuer.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install      # Abhängigkeiten installieren
+npm run dev      # Entwicklungsserver auf http://localhost:4321
+npm test         # Tests ausführen
+npm run check    # TypeScript- und Astro-Prüfung
+npm run build    # Produktions-Build nach ./dist
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## Projektstruktur
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+src/
+├── pages/            Seiten: Start, Leistungen, Über uns, Kontakt
+├── components/       Kopf- und Fußzeile
+├── layouts/          Grundgerüst jeder Seite
+├── data/site.ts      Firmendaten an einer Stelle
+└── lib/
+    ├── contact.ts        Prüfregeln, Honeypot, Rate-Limiter
+    ├── contact.test.ts   13 Tests dazu
+    ├── limits.ts         Konfiguration: 5 Anfragen pro IP in 10 Minuten
+    └── inquiry.ts        Zustellung der Anfrage (Log mit maskierter E-Mail)
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Sicherheitsprüfung
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+Stand: **13.12.2026**. Geprüft wurden der Code und die Live-Seite.
 
-Any static assets, like images, can be placed in the `public/` directory.
+### Grundsatz
 
-## 🧞 Commands
+Alles, was aus dem Browser kommt, gilt als nicht vertrauenswürdig. Prüfungen im
+HTML (`required`, `maxlength`) sind nur Komfort für ehrliche Besucher – ein
+Angreifer schickt seine Anfrage direkt an den Server. Deshalb wird **auf dem
+Server** jedes Feld noch einmal geprüft.
 
-All commands are run from the root of the project, from a terminal:
+### Bedrohungen und Gegenmaßnahmen
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+| Bedrohung | Was könnte passieren? | Gegenmaßnahme | Wo im Code |
+| --- | --- | --- | --- |
+| **Cross-Site-Scripting (XSS)** | Angreifer schleust `<script>` über ein Formularfeld ein, das beim Wiederanzeigen ausgeführt wird | Astro maskiert alle Ausgaben automatisch; es wird kein `set:html` verwendet | `src/pages/kontakt.astro` |
+| **Cross-Site Request Forgery (CSRF)** | Eine fremde Website schickt im Namen des Besuchers ein Formular ab | `checkOrigin`: Anfragen von fremden Domains werden mit `403` abgelehnt | `astro.config.mjs` |
+| **Ungültige oder übergroße Eingaben** | Riesige Texte, falsche Formate, fremde Felder | Zod-Schema mit Längengrenzen und Formaten; nur bekannte Felder werden gelesen, Datei-Uploads verworfen | `src/lib/contact.ts` |
+| **Header Injection** | Zeilenumbrüche in Name/Telefon könnten später eigene E-Mail-Header erzeugen | Steuerzeichen in Name sind verboten, Telefon erlaubt nur Ziffern und `+ ( ) / -` | `src/lib/contact.ts` |
+| **Spam-Bots** | Formular wird automatisiert vollgeschrieben | Verstecktes Lockvogel-Feld („Honeypot“); Bots bekommen trotzdem „Danke“ angezeigt, damit sie nicht merken, dass sie erkannt wurden | `src/lib/contact.ts`, `kontakt.astro` |
+| **Massenanfragen / Missbrauch** | Ein Absender schickt hunderte Anfragen | Rate-Limit: 5 Anfragen pro IP-Adresse in 10 Minuten, danach `429` | `src/lib/limits.ts` |
+| **Doppeltes Absenden** | Neuladen der Seite schickt das Formular erneut | Weiterleitung nach dem Absenden (Post/Redirect/Get, `303`) | `kontakt.astro` |
+| **Geheimnisse im Repository** | API-Keys landen öffentlich auf GitHub | `.env*`, `*.pem`, `*.key` sind in `.gitignore`; Keys kommen nur in Vercel-Umgebungsvariablen | `.gitignore` |
+| **Datenschutz (DSGVO)** | Personenbezogene Daten in Logs | Log enthält nur maskierte E-Mail (`m***@example.com`) und Textlänge, nicht den Inhalt; Server in Frankfurt; Einwilligungs-Checkbox | `src/lib/inquiry.ts` |
 
-## 👀 Want to learn more?
+### Durchgeführte Prüfungen
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Prüfung | Ergebnis |
+| --- | --- |
+| `npm test` | 13 von 13 Tests bestanden |
+| `npm run check` (TypeScript) | 0 Fehler, 0 Warnungen |
+| Live: POST an `/kontakt` mit fremder `Origin` | `403 Forbidden` – CSRF-Schutz greift |
+| Live: ungültige Eingaben | `400`, Fehlermeldungen pro Feld |
+| Live: `"><script>alert(1)</script>` im Namen und `</textarea><script>` in der Nachricht | Wird als `&quot;>` bzw. `&lt;script&gt;` ausgegeben – kein Ausbruch aus dem Feld möglich |
+| Live: HTTPS | Automatische Weiterleitung, HSTS gesetzt (von Vercel) |
+| `npm audit` | 8 Funde (4 mittel, 4 hoch) – Bewertung siehe unten |
+
+### Bewertung der `npm audit`-Funde
+
+Alle 8 Funde betreffen **Werkzeuge, die nur beim Bauen der Seite laufen**, nicht
+den Code, den Besucher erreichen:
+
+- `tar`, `path-to-regexp`, `@vercel/routing-utils` – kommen über den
+  Vercel-Adapter und werden beim Build zum Packen und für die Routen-Konfiguration
+  benutzt. Die Schwachstellen betreffen das Entpacken fremder Archive bzw.
+  langsame reguläre Ausdrücke bei fremden Eingaben; beides passiert bei uns nur
+  mit eigenen Dateien.
+- `svgo`, `css-select`, `css-what` – kommen über Astro und optimieren SVG-Grafiken
+  beim Build. Die Seite verarbeitet keine von Besuchern hochgeladenen SVGs.
+
+**Entscheidung: bewusst nicht mit `npm audit fix --force` behoben.** Der
+vorgeschlagene „Fix“ wäre ein Downgrade auf Astro 5 und Vercel-Adapter 8 – also
+auf deutlich ältere Hauptversionen, die mehr Risiko bringen als die Funde selbst.
+Stattdessen: Abhängigkeiten regelmäßig auf neue Versionen aktualisieren und
+`npm audit` erneut ausführen.
+
+### Bekannte Grenzen
+
+- **Rate-Limit im Arbeitsspeicher:** Vercel kann mehrere Server-Instanzen
+  gleichzeitig starten, die jeweils eigen zählen. Das bremst einfache
+  Spam-Wellen, ist aber kein vollständiger Schutz. Lösung für später: gemeinsamer
+  Speicher (z. B. Redis) oder eine Web Application Firewall.
+- **Honeypot** hält einfache Bots ab, keine gezielten Angriffe. Bei Bedarf wäre
+  ein datenschutzfreundliches CAPTCHA (z. B. Cloudflare Turnstile) der nächste
+  Schritt.
+
+### Offene Punkte
+
+- [ ] **Sicherheits-Header fehlen** (Befund dieser Prüfung): Die Seite sendet außer
+      HSTS keine weiteren Schutz-Header. Geplant: `Content-Security-Policy`,
+      `X-Content-Type-Options: nosniff`, `Referrer-Policy`,
+      `Permissions-Policy` und Schutz vor Einbettung in fremde Seiten
+      (`frame-ancestors`).
+- [ ] **E-Mail-Versand** der Anfragen über Resend (EU-Region); API-Key nur als
+      Umgebungsvariable in Vercel.
+- [ ] Datenschutzerklärung und Impressum (bei einer echten Firma Pflicht).
+
+### Konten und Infrastruktur
+
+Auch die Konten rund um die Seite gehören zur Angriffsfläche: Wer das
+GitHub- oder Vercel-Konto übernimmt, kann die Live-Seite verändern.
+
+- Zwei-Faktor-Anmeldung aktiv bei GitHub, Vercel, Google (Login für GitHub/Vercel)
+  und dem Domain-Registrar; Cloudflare-Login läuft über GitHub.
+- Repository ist privat.
+- Domain-Sperre beim Registrar aktiv (verhindert ungewollten Umzug der Domain).
+- E-Mail-Absicherung der Domain: SPF und DMARC (`p=quarantine`).
+- Zugangsdaten und Codes, die versehentlich in einem Chat oder Log auftauchen,
+  werden als kompromittiert behandelt und ersetzt.
+
+## Entwicklung mit KI
+
+Das Projekt wurde mit [Claude Code](https://claude.com/claude-code) entwickelt.
+Jeder Schritt wurde erklärt, nachvollzogen und geprüft; Veröffentlichungen
+(Push, Deployment, DNS-Änderungen) erfolgten nur nach ausdrücklicher Freigabe.
+Die KI hatte keinen Zugriff auf Passwörter oder Zwei-Faktor-Codes.
