@@ -18,6 +18,7 @@ export const navigation = [
   { href: '/', label: 'Start' },
   { href: '/leistungen', label: 'Leistungen' },
   { href: '/ueber-uns', label: 'Über uns' },
+  { href: '/assistent', label: 'KI-Assistent' },
   { href: '/kontakt', label: 'Kontakt' },
 ] as const;
 

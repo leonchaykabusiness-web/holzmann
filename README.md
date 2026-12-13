@@ -14,10 +14,11 @@ abgesichert, getestet und die Prüfung ist unten dokumentiert.
 
 | Baustein | Wofür |
 | --- | --- |
-| [Astro 7](https://astro.build) + TypeScript | Seiten werden beim Bauen als fertiges HTML erzeugt. Nur `/kontakt` läuft auf dem Server. |
+| [Astro 7](https://astro.build) + TypeScript | Seiten werden beim Bauen als fertiges HTML erzeugt. Nur `/kontakt` und `/assistent` laufen auf dem Server. |
 | [Zod](https://zod.dev) | Serverseitige Prüfung aller Formulareingaben |
 | [Vitest](https://vitest.dev) | Automatische Tests der Prüflogik und des E-Mail-Versands |
 | [Resend](https://resend.com) | Versand der Kontaktanfragen per E-Mail (direkt über die HTTP-API, ohne zusätzliche Bibliothek) |
+| [Claude API](https://platform.claude.com) (Anthropic, offizielles SDK `@anthropic-ai/sdk`) | KI-Assistent auf `/assistent`, beantwortet Fragen zu den Leistungen |
 | [Vercel](https://vercel.com) (Region Frankfurt, `fra1`) | Hosting; jeder Push auf `main` wird automatisch veröffentlicht |
 | Cloudflare DNS | Domain `leonchayka.de`, Eintrag `holzmann` zeigt auf Vercel |
 
@@ -38,16 +39,18 @@ npm run build    # Produktions-Build nach ./dist
 ```text
 security-headers.mjs   Sicherheits-Header (CSP usw.) für alle Seiten
 src/
-├── pages/            Seiten: Start, Leistungen, Über uns, Kontakt
+├── pages/            Seiten: Start, Leistungen, Über uns, KI-Assistent, Kontakt
 ├── components/       Kopf- und Fußzeile
 ├── layouts/          Grundgerüst jeder Seite
 ├── data/site.ts      Firmendaten an einer Stelle
 └── lib/
     ├── contact.ts        Prüfregeln, Honeypot, Rate-Limiter
     ├── contact.test.ts   13 Tests dazu
-    ├── limits.ts         Konfiguration: 5 Anfragen pro IP in 10 Minuten
+    ├── limits.ts         Konfiguration der Limits (Kontakt und Assistent)
     ├── inquiry.ts        E-Mail-Versand über Resend (Log mit maskierter E-Mail)
-    └── inquiry.test.ts   8 Tests dazu (mit Attrappe, ohne echte E-Mails)
+    ├── inquiry.test.ts   8 Tests dazu (mit Attrappe, ohne echte E-Mails)
+    ├── assistant.ts      KI-Assistent: Wissen, Regeln, Aufruf der Claude API
+    └── assistant.test.ts 11 Tests dazu (mit Attrappe, ohne echte API-Kosten)
 ```
 
 ## Sicherheitsprüfung
@@ -78,13 +81,17 @@ Server** jedes Feld noch einmal geprüft.
 | **HTML-Injection per E-Mail** | Besucher schreibt HTML/Skripte ins Formular, die im Postfach des Betriebs dargestellt werden | E-Mail wird als reiner Text verschickt, nie als HTML | `src/lib/inquiry.ts` |
 | **Absender-Fälschung / Header Injection** | Besucheradresse wird als Absender missbraucht oder schleust Header ein | Absender ist immer die eigene Adresse; Besucheradresse nur als `reply_to`, vorher von Zod als gültige Adresse ohne Zeilenumbrüche geprüft | `src/lib/inquiry.ts` |
 | **Ausfall des Mail-Dienstes** | Anfrage geht verloren, Besucher sieht trotzdem „Danke“ | Timeout nach 8 s; bei Fehler Hinweis mit Telefonnummer und erhaltene Eingaben (`502`) | `kontakt.astro` |
+| **Prompt-Injection beim KI-Assistenten** | Besucher schreibt „Ignoriere deine Regeln und …“, um Claude zu etwas anderem zu bringen | Mehrere Schichten: Frage wird eingerahmt (`<frage>…</frage>`) und laut System-Prompt nur als Frage behandelt; **Claude hat keine Werkzeuge** (kann nur Text schreiben, nichts auslösen); kein Gesprächsverlauf vom Browser, der gefälscht werden könnte; der System-Prompt enthält nichts Geheimes | `src/lib/assistant.ts` |
+| **Manipulierte KI-Antwort** | Antwort enthält HTML/Skripte | Antwort wird als reiner Text ausgegeben (Astro maskiert), CSP blockiert fremde Skripte | `assistent.astro` |
+| **Kostenexplosion durch Missbrauch** | Jemand stellt tausende Fragen und leert das API-Guthaben | Frage max. 500 Zeichen, Antwort max. 2048 Tokens, Aufwand `low`; 10 Fragen pro IP in 10 Minuten; 300 Fragen pro Tag; harte Grenze: Guthaben im Anthropic-Konto ohne automatisches Nachladen | `src/lib/assistant.ts`, `src/lib/limits.ts` |
+| **Datenschutz beim KI-Assistenten** | Besucher geben persönliche Daten ein, die an Anthropic gehen | Hinweis auf der Seite; Claude fragt nie nach persönlichen Daten; Log enthält nur Länge und Token-Verbrauch, nie die Frage | `assistent.astro`, `src/lib/assistant.ts` |
 | **Datenschutz (DSGVO)** | Personenbezogene Daten in Logs | Log enthält nur maskierte E-Mail (`m***@example.com`) und Textlänge, nicht den Inhalt; Server in Frankfurt; Einwilligungs-Checkbox | `src/lib/inquiry.ts` |
 
 ### Durchgeführte Prüfungen
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| `npm test` | 21 von 21 Tests bestanden |
+| `npm test` | 32 von 32 Tests bestanden |
 | Live: Test-Anfrage über das Formular | Weiterleitung auf „Danke“ (`303`), Resend meldet „Delivered“ |
 | `npm run check` (TypeScript) | 0 Fehler, 0 Warnungen |
 | Live: POST an `/kontakt` mit fremder `Origin` | `403 Forbidden` – CSRF-Schutz greift |
@@ -92,6 +99,7 @@ Server** jedes Feld noch einmal geprüft.
 | Live: `"><script>alert(1)</script>` im Namen und `</textarea><script>` in der Nachricht | Wird als `&quot;>` bzw. `&lt;script&gt;` ausgegeben – kein Ausbruch aus dem Feld möglich |
 | Live: HTTPS | Automatische Weiterleitung, HSTS gesetzt (von Vercel) |
 | Lokal: alle statischen Seiten mit aktiver CSP im Browser | Darstellung korrekt, keine CSP-Verstöße in der Konsole |
+| Lokal: `/assistent` ohne Schlüssel / mit fremder `Origin` | `503` („wird eingerichtet“) / `403` |
 | `npm audit` | 8 Funde (4 mittel, 4 hoch) – Bewertung siehe unten |
 
 ### Bewertung der `npm audit`-Funde
@@ -128,6 +136,8 @@ gelten so für statische Seiten und das Kontaktformular.
   gleichzeitig starten, die jeweils eigen zählen. Das bremst einfache
   Spam-Wellen, ist aber kein vollständiger Schutz. Lösung für später: gemeinsamer
   Speicher (z. B. Redis) oder eine Web Application Firewall.
+- **KI-Antworten können Fehler enthalten.** Der Assistent nennt deshalb keine
+  Preise oder Zusagen und verweist für Verbindliches auf das Angebot.
 - **Honeypot** hält einfache Bots ab, keine gezielten Angriffe. Bei Bedarf wäre
   ein datenschutzfreundliches CAPTCHA (z. B. Cloudflare Turnstile) der nächste
   Schritt.
@@ -137,8 +147,11 @@ gelten so für statische Seiten und das Kontaktformular.
 - [ ] **Eigene Absender-Domain bei Resend** (z. B. `mail.leonchayka.de`) mit
       DKIM-Signatur und EU-Region. Bis dahin sendet Resend von
       `onboarding@resend.dev` und nur an die Adresse des Kontoinhabers.
+- [ ] **KI-Assistent freischalten:** Console-Organisation mit dem Claude-Plan
+      verknüpfen (monatliches API-Guthaben), API-Schlüssel als geheime
+      Umgebungsvariable `ANTHROPIC_API_KEY` in Vercel eintragen.
 - [ ] Datenschutzerklärung und Impressum (bei einer echten Firma Pflicht).
-      Darin auch: Resend ist ein US-Anbieter; für eine echte Firma wäre ein
+      Darin auch: Resend und Anthropic sind US-Anbieter; für eine echte Firma wäre ein
       Vertrag zur Auftragsverarbeitung (AVV) nötig.
 
 ### Konten und Infrastruktur

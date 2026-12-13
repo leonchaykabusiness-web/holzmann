@@ -27,6 +27,8 @@ export default defineConfig({
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Empfänger der Anfragen (bewusst nicht im Code: privat).
       CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Schlüssel für den KI-Assistenten (Anthropic Claude API).
+      ANTHROPIC_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Absender. Ohne eigene Domain bei Resend nur diese Test-Adresse möglich.
       CONTACT_FROM_EMAIL: envField.string({
         context: 'server',

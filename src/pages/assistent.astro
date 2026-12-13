@@ -1,0 +1,249 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { askAssistant, questionSchema, MAX_QUESTION_LENGTH } from '../lib/assistant';
+import { assistantLimiter, assistantDailyBudget } from '../lib/limits';
+import { ANTHROPIC_API_KEY } from 'astro:env/server';
+import Anthropic from '@anthropic-ai/sdk';
+
+// Diese Seite läuft auf dem Server: Nur dort liegt der API-Schlüssel.
+// Bewusst ohne JavaScript im Browser – die Frage wird als normales Formular
+// abgeschickt (geschützt durch checkOrigin wie das Kontaktformular).
+export const prerender = false;
+
+const examples = [
+  'Baut ihr auch Einbauschränke unter Dachschrägen?',
+  'Welche Holzarten verwendet ihr?',
+  'Wie läuft ein Auftrag bei euch ab?',
+];
+
+let question = '';
+let answer = '';
+let error = '';
+const available = Boolean(ANTHROPIC_API_KEY);
+
+if (Astro.request.method === 'POST') {
+  if (!available) {
+    Astro.response.status = 503;
+    error = 'Der Assistent ist gerade nicht eingerichtet.';
+  } else if (!assistantLimiter.allow(Astro.clientAddress)) {
+    Astro.response.status = 429;
+    error = 'Sie haben in kurzer Zeit sehr viele Fragen gestellt. Bitte versuchen Sie es in einigen Minuten erneut.';
+  } else {
+    let formData: FormData | null = null;
+    try {
+      formData = await Astro.request.formData();
+    } catch {
+      Astro.response.status = 400;
+      error = 'Die Anfrage konnte nicht gelesen werden.';
+    }
+
+    if (formData) {
+      const raw = formData.get('frage');
+      const parsed = questionSchema.safeParse(typeof raw === 'string' ? raw : undefined);
+      question = typeof raw === 'string' ? raw.slice(0, MAX_QUESTION_LENGTH) : '';
+
+      if (!parsed.success) {
+        Astro.response.status = 400;
+        error = parsed.error.issues[0]?.message ?? 'Bitte prüfen Sie Ihre Frage.';
+      } else if (!assistantDailyBudget.take()) {
+        Astro.response.status = 503;
+        error = `Der Assistent hat für heute genug Fragen beantwortet. Rufen Sie uns gern an: ${site.phone}`;
+      } else {
+        question = parsed.data;
+        const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY });
+        const result = await askAssistant(question, client.beta.messages);
+        answer = result.answer;
+        if (result.status === 'error') Astro.response.status = 502;
+      }
+    }
+  }
+}
+---
+
+<BaseLayout
+  title="KI-Assistent"
+  description="Stellen Sie dem KI-Assistenten der Tischlerei Holzmann Ihre Fragen zu Möbeln nach Maß, Innenausbau und Reparaturen."
+>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="eyebrow">KI-Assistent</p>
+      <h1>Fragen Sie uns – rund um die Uhr</h1>
+      <p class="lead">
+        Unser digitaler Assistent beantwortet allgemeine Fragen zu unseren
+        Leistungen. Für ein Angebot sprechen Sie bitte mit uns persönlich.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container narrow">
+      {
+        answer && (
+          <div class="card chat" aria-live="polite">
+            <p class="bubble bubble-user">
+              <span class="who">Ihre Frage</span>
+              {question}
+            </p>
+            <p class="bubble bubble-bot">
+              <span class="who">Assistent</span>
+              {answer}
+            </p>
+          </div>
+        )
+      }
+
+      <form class="card ask" method="post" action="/assistent#frage">
+        {error && <p class="notice notice-error" role="alert">{error}</p>}
+        {!available && !error && (
+          <p class="notice notice-info">Der Assistent wird gerade eingerichtet und ist bald verfügbar.</p>
+        )}
+
+        <label for="frage">{answer ? 'Weitere Frage' : 'Ihre Frage'}</label>
+        <textarea
+          id="frage"
+          name="frage"
+          rows="3"
+          required
+          minlength="3"
+          maxlength={MAX_QUESTION_LENGTH}
+          placeholder="z. B. Restauriert ihr auch alte Türen?"
+          disabled={!available}
+        >{answer ? '' : question}</textarea>
+
+        <div class="form-footer">
+          <button class="button" type="submit" disabled={!available}>Frage stellen</button>
+          <span class="hint">Die Antwort dauert ein paar Sekunden.</span>
+        </div>
+
+        <p class="privacy">
+          Ihre Frage wird zur Beantwortung an Anthropic (Claude) übermittelt.
+          Bitte geben Sie keine persönlichen Daten wie Name, Adresse oder
+          Telefonnummer ein. Die Antworten erstellt eine KI und können Fehler
+          enthalten – verbindlich ist nur unser Angebot.
+        </p>
+      </form>
+
+      {
+        !answer && (
+          <div class="examples">
+            <p class="examples-title">Beispiele</p>
+            <ul>
+              {examples.map((example) => (
+                <li>{example}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-hero {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    background: var(--color-accent-soft);
+  }
+  .page-hero .lead {
+    margin-bottom: 0;
+  }
+  .narrow {
+    max-width: 46rem;
+  }
+  .chat {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .bubble {
+    margin: 0;
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-lg);
+    white-space: pre-line;
+  }
+  .bubble-user {
+    background: var(--color-accent-soft);
+    justify-self: end;
+    max-width: 85%;
+  }
+  .bubble-bot {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+  }
+  .who {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+  .ask {
+    display: grid;
+    gap: 0.75rem;
+  }
+  label {
+    font-weight: 600;
+  }
+  textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: inherit;
+    resize: vertical;
+  }
+  .form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+  }
+  button {
+    border: 0;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .hint,
+  .privacy {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+  .privacy {
+    margin: 0;
+  }
+  .notice {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius);
+  }
+  .notice-error {
+    background: #fbe9e7;
+    color: #8c1d18;
+  }
+  .notice-info {
+    background: var(--color-accent-soft);
+  }
+  .examples {
+    margin-top: 1.5rem;
+    color: var(--color-text-muted);
+  }
+  .examples-title {
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .examples ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+</style>
