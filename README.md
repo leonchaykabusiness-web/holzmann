@@ -8,7 +8,7 @@ abgesichert, getestet und die Prüfung ist unten dokumentiert.
 **Live:** https://holzmann.leonchayka.de
 
 > Firma, Adresse und Telefonnummer sind ausgedacht. Anfragen über das Formular
-> werden aktuell nicht per E-Mail zugestellt (siehe „Offene Punkte“).
+> werden per E-Mail an den Entwickler zugestellt.
 
 ## Technik
 
@@ -16,7 +16,8 @@ abgesichert, getestet und die Prüfung ist unten dokumentiert.
 | --- | --- |
 | [Astro 7](https://astro.build) + TypeScript | Seiten werden beim Bauen als fertiges HTML erzeugt. Nur `/kontakt` läuft auf dem Server. |
 | [Zod](https://zod.dev) | Serverseitige Prüfung aller Formulareingaben |
-| [Vitest](https://vitest.dev) | Automatische Tests der Prüflogik |
+| [Vitest](https://vitest.dev) | Automatische Tests der Prüflogik und des E-Mail-Versands |
+| [Resend](https://resend.com) | Versand der Kontaktanfragen per E-Mail (direkt über die HTTP-API, ohne zusätzliche Bibliothek) |
 | [Vercel](https://vercel.com) (Region Frankfurt, `fra1`) | Hosting; jeder Push auf `main` wird automatisch veröffentlicht |
 | Cloudflare DNS | Domain `leonchayka.de`, Eintrag `holzmann` zeigt auf Vercel |
 
@@ -45,7 +46,8 @@ src/
     ├── contact.ts        Prüfregeln, Honeypot, Rate-Limiter
     ├── contact.test.ts   13 Tests dazu
     ├── limits.ts         Konfiguration: 5 Anfragen pro IP in 10 Minuten
-    └── inquiry.ts        Zustellung der Anfrage (Log mit maskierter E-Mail)
+    ├── inquiry.ts        E-Mail-Versand über Resend (Log mit maskierter E-Mail)
+    └── inquiry.test.ts   8 Tests dazu (mit Attrappe, ohne echte E-Mails)
 ```
 
 ## Sicherheitsprüfung
@@ -71,14 +73,19 @@ Server** jedes Feld noch einmal geprüft.
 | **Massenanfragen / Missbrauch** | Ein Absender schickt hunderte Anfragen | Rate-Limit: 5 Anfragen pro IP-Adresse in 10 Minuten, danach `429` | `src/lib/limits.ts` |
 | **Eingeschleuster Code allgemein, Clickjacking** | Fremde Skripte werden geladen oder die Seite wird unsichtbar in eine fremde Seite eingebettet | Sicherheits-Header: `Content-Security-Policy` (nur eigene Skripte/Styles, keine Einbettung), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. CSS wird als Datei statt inline ausgeliefert, damit die CSP keine Ausnahme braucht | `security-headers.mjs`, `astro.config.mjs` |
 | **Doppeltes Absenden** | Neuladen der Seite schickt das Formular erneut | Weiterleitung nach dem Absenden (Post/Redirect/Get, `303`) | `kontakt.astro` |
-| **Geheimnisse im Repository** | API-Keys landen öffentlich auf GitHub | `.env*`, `*.pem`, `*.key` sind in `.gitignore`; Keys kommen nur in Vercel-Umgebungsvariablen | `.gitignore` |
+| **Geheimnisse im Repository** | API-Keys landen öffentlich auf GitHub | `.env*`, `*.pem`, `*.key` sind in `.gitignore`; API-Schlüssel und Empfängeradresse liegen nur als geheime Umgebungsvariablen in Vercel und werden über `astro:env` (`access: 'secret'`) erst zur Laufzeit auf dem Server gelesen | `.gitignore`, `astro.config.mjs` |
+| **Missbrauch des E-Mail-Schlüssels** | Gestohlener Schlüssel wird zum Spam-Versand genutzt | Schlüssel hat nur Senderechte („Sending access“), keinen Vollzugriff auf das Konto (Prinzip der geringsten Rechte) | Resend-Konto |
+| **HTML-Injection per E-Mail** | Besucher schreibt HTML/Skripte ins Formular, die im Postfach des Betriebs dargestellt werden | E-Mail wird als reiner Text verschickt, nie als HTML | `src/lib/inquiry.ts` |
+| **Absender-Fälschung / Header Injection** | Besucheradresse wird als Absender missbraucht oder schleust Header ein | Absender ist immer die eigene Adresse; Besucheradresse nur als `reply_to`, vorher von Zod als gültige Adresse ohne Zeilenumbrüche geprüft | `src/lib/inquiry.ts` |
+| **Ausfall des Mail-Dienstes** | Anfrage geht verloren, Besucher sieht trotzdem „Danke“ | Timeout nach 8 s; bei Fehler Hinweis mit Telefonnummer und erhaltene Eingaben (`502`) | `kontakt.astro` |
 | **Datenschutz (DSGVO)** | Personenbezogene Daten in Logs | Log enthält nur maskierte E-Mail (`m***@example.com`) und Textlänge, nicht den Inhalt; Server in Frankfurt; Einwilligungs-Checkbox | `src/lib/inquiry.ts` |
 
 ### Durchgeführte Prüfungen
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| `npm test` | 13 von 13 Tests bestanden |
+| `npm test` | 21 von 21 Tests bestanden |
+| Live: Test-Anfrage über das Formular | Weiterleitung auf „Danke“ (`303`), Resend meldet „Delivered“ |
 | `npm run check` (TypeScript) | 0 Fehler, 0 Warnungen |
 | Live: POST an `/kontakt` mit fremder `Origin` | `403 Forbidden` – CSRF-Schutz greift |
 | Live: ungültige Eingaben | `400`, Fehlermeldungen pro Feld |
@@ -127,9 +134,12 @@ gelten so für statische Seiten und das Kontaktformular.
 
 ### Offene Punkte
 
-- [ ] **E-Mail-Versand** der Anfragen über Resend (EU-Region); API-Key nur als
-      Umgebungsvariable in Vercel.
+- [ ] **Eigene Absender-Domain bei Resend** (z. B. `mail.leonchayka.de`) mit
+      DKIM-Signatur und EU-Region. Bis dahin sendet Resend von
+      `onboarding@resend.dev` und nur an die Adresse des Kontoinhabers.
 - [ ] Datenschutzerklärung und Impressum (bei einer echten Firma Pflicht).
+      Darin auch: Resend ist ein US-Anbieter; für eine echte Firma wäre ein
+      Vertrag zur Auftragsverarbeitung (AVV) nötig.
 
 ### Konten und Infrastruktur
 
@@ -142,7 +152,9 @@ GitHub- oder Vercel-Konto übernimmt, kann die Live-Seite verändern.
 - Domain-Sperre beim Registrar aktiv (verhindert ungewollten Umzug der Domain).
 - E-Mail-Absicherung der Domain: SPF und DMARC (`p=quarantine`).
 - Zugangsdaten und Codes, die versehentlich in einem Chat oder Log auftauchen,
-  werden als kompromittiert behandelt und ersetzt.
+  werden als kompromittiert behandelt und ersetzt. Beispiel aus diesem Projekt:
+  Ein Resend-Schlüssel war auf einem Screenshot zu sehen – er wurde gelöscht und
+  durch einen neuen ersetzt, bevor er irgendwo eingesetzt war.
 
 ## Entwicklung mit KI
 
