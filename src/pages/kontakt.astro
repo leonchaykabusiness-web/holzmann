@@ -8,8 +8,21 @@ import {
   type ContactValues,
 } from '../lib/contact';
 import { deliverInquiry } from '../lib/inquiry';
-import { RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL } from 'astro:env/server';
+import {
+  RESEND_API_KEY,
+  CONTACT_TO_EMAIL,
+  CONTACT_FROM_EMAIL,
+  TURNSTILE_SITE_KEY,
+  TURNSTILE_SECRET_KEY,
+} from 'astro:env/server';
 import { contactLimiter } from '../lib/limits';
+import {
+  allowedHostnames,
+  isTurnstileEnabled,
+  TURNSTILE_RESPONSE_FIELD,
+  usedTurnstileTokens,
+  verifyTurnstile,
+} from '../lib/turnstile';
 
 // Diese Seite läuft auf dem Server, weil sie Formulardaten verarbeiten muss.
 export const prerender = false;
@@ -18,6 +31,8 @@ let errors: ContactErrors = {};
 let values: ContactValues = {};
 let formMessage = '';
 const sent = Astro.url.searchParams.get('gesendet') === '1';
+// Spam-Schutz nur, wenn beide Turnstile-Schlüssel in Vercel gesetzt sind.
+const turnstileEnabled = isTurnstileEnabled(TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY);
 
 if (Astro.request.method === 'POST') {
   if (!contactLimiter.allow(Astro.clientAddress)) {
@@ -36,25 +51,11 @@ if (Astro.request.method === 'POST') {
     if (formData) {
       const result = validateContact(formData);
 
-      let deliveryFailed = false;
-      if (result.status === 'ok') {
-        try {
-          await deliverInquiry(result.data, {
-            apiKey: RESEND_API_KEY,
-            to: CONTACT_TO_EMAIL,
-            from: CONTACT_FROM_EMAIL,
-          });
-        } catch {
-          deliveryFailed = true;
-        }
-      }
-
-      if (deliveryFailed && result.status === 'ok') {
-        // Eingaben behalten, damit niemand alles neu tippen muss.
-        Astro.response.status = 502;
-        values = { ...result.data, privacy: 'on' };
-        formMessage = `Ihre Anfrage konnte gerade nicht versendet werden. Bitte versuchen Sie es später erneut oder rufen Sie uns an: ${site.phone}`;
-      } else if (result.status === 'ok' || result.status === 'spam') {
+      // Reihenfolge: 1. Honeypot und Eingaben prüfen (validateContact verschickt
+      // nichts). 2. Nur bei gültigen Eingaben Turnstile fragen – so sieht der
+      // Besucher Feldfehler sofort und verbraucht dafür keine Sicherheitsprüfung.
+      // 3. Erst nach bestandener Prüfung wird die Mail versendet.
+      if (result.status === 'spam') {
         // Auch bei Spam zeigen wir "Danke", damit Bots nicht merken, dass sie
         // erkannt wurden. Weiterleitung nach dem Absenden (Post/Redirect/Get)
         // verhindert doppeltes Absenden beim Neuladen der Seite.
@@ -64,6 +65,45 @@ if (Astro.request.method === 'POST') {
         errors = result.errors;
         values = result.values;
         formMessage = 'Bitte prüfen Sie die markierten Felder.';
+      } else {
+        const turnstile = turnstileEnabled
+          ? await verifyTurnstile(formData.get(TURNSTILE_RESPONSE_FIELD), {
+              secret: TURNSTILE_SECRET_KEY ?? '',
+              remoteIp: Astro.clientAddress,
+              expectedAction: 'kontakt',
+              allowedHostnames: allowedHostnames(Astro.url.hostname),
+              usedTokens: usedTurnstileTokens,
+              allowTestingKeys: import.meta.env.DEV, // Test-Schlüssel nur lokal
+            })
+          : { ok: true };
+
+        if (!turnstile.ok) {
+          // Eingaben behalten, damit niemand alles neu tippen muss.
+          Astro.response.status = 400;
+          values = { ...result.data, privacy: 'on' };
+          formMessage =
+            'Die Sicherheitsprüfung ist fehlgeschlagen oder abgelaufen. Bitte bestätigen Sie sie erneut und senden Sie die Anfrage noch einmal.';
+        } else {
+          let deliveryFailed = false;
+          try {
+            await deliverInquiry(result.data, {
+              apiKey: RESEND_API_KEY,
+              to: CONTACT_TO_EMAIL,
+              from: CONTACT_FROM_EMAIL,
+            });
+          } catch {
+            deliveryFailed = true;
+          }
+
+          if (deliveryFailed) {
+            // Eingaben behalten, damit niemand alles neu tippen muss.
+            Astro.response.status = 502;
+            values = { ...result.data, privacy: 'on' };
+            formMessage = `Ihre Anfrage konnte gerade nicht versendet werden. Bitte versuchen Sie es später erneut oder rufen Sie uns an: ${site.phone}`;
+          } else {
+            return Astro.redirect('/kontakt?gesendet=1#formular', 303);
+          }
+        }
       }
     }
   }
@@ -219,11 +259,39 @@ const fieldIds = (field: keyof ContactErrors) => ({
                 <label for="privacy">
                   Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner
                   Anfrage verarbeitet und per E-Mail-Dienst (Resend) zugestellt
-                  werden. Sie werden nach Abschluss gelöscht. Mehr in der
+                  werden. Sie werden nach Abschluss gelöscht. Mehr in der{' '}
                   <a href="/datenschutz">Datenschutzerklärung</a>. *
                 </label>
                 {errors.privacy && <p class="field-error" id="privacy-fehler">{errors.privacy}</p>}
               </div>
+
+              {/* Spam-Schutz (Cloudflare Turnstile): Das Skript von Cloudflare
+                  füllt diesen Platz mit dem Widget und legt nach der Prüfung
+                  ein verstecktes Feld mit dem Token ins Formular. is:inline
+                  heißt: Astro bündelt das fremde Skript nicht, der Browser lädt
+                  es direkt von Cloudflare (nur so wird es unterstützt). */}
+              {turnstileEnabled && (
+                <div class="field">
+                  <div
+                    class="cf-turnstile"
+                    data-sitekey={TURNSTILE_SITE_KEY}
+                    data-action="kontakt"
+                    data-language="de"
+                  />
+                  <script
+                    is:inline
+                    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+                    async
+                    defer
+                  />
+                  <noscript>
+                    <p class="notice notice-info">
+                      Der Spam-Schutz dieses Formulars benötigt JavaScript. Sie
+                      erreichen uns auch telefonisch unter {site.phone}.
+                    </p>
+                  </noscript>
+                </div>
+              )}
 
               <button class="button" type="submit">Anfrage senden</button>
               <p class="hint">* Pflichtfeld</p>
@@ -317,6 +385,10 @@ const fieldIds = (field: keyof ContactErrors) => ({
   .notice-error {
     background: #fbe9e7;
     color: #8c1d18;
+  }
+  .notice-info {
+    margin: 0;
+    background: var(--color-accent-soft);
   }
   .notice-success {
     margin: 0;

@@ -3,12 +3,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
 import { askAssistant, questionSchema, MAX_QUESTION_LENGTH } from '../lib/assistant';
 import { assistantLimiter, assistantDailyBudget } from '../lib/limits';
-import { ANTHROPIC_API_KEY } from 'astro:env/server';
+import { ANTHROPIC_API_KEY, TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY } from 'astro:env/server';
+import {
+  allowedHostnames,
+  isTurnstileEnabled,
+  TURNSTILE_RESPONSE_FIELD,
+  usedTurnstileTokens,
+  verifyTurnstile,
+} from '../lib/turnstile';
 import Anthropic from '@anthropic-ai/sdk';
 
 // Diese Seite läuft auf dem Server: Nur dort liegt der API-Schlüssel.
-// Bewusst ohne JavaScript im Browser – die Frage wird als normales Formular
-// abgeschickt (geschützt durch checkOrigin wie das Kontaktformular).
+// Kein eigenes JavaScript im Browser – die Frage wird als normales Formular
+// abgeschickt (geschützt durch checkOrigin wie das Kontaktformular). Einzige
+// Ausnahme: Ist Turnstile aktiv, lädt die Seite dessen Skript von Cloudflare
+// (siehe src/lib/turnstile.ts).
 export const prerender = false;
 
 const examples = [
@@ -21,6 +30,8 @@ let question = '';
 let answer = '';
 let error = '';
 const available = Boolean(ANTHROPIC_API_KEY);
+// Spam-Schutz nur, wenn beide Turnstile-Schlüssel in Vercel gesetzt sind.
+const turnstileEnabled = isTurnstileEnabled(TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY);
 
 if (Astro.request.method === 'POST') {
   if (!available) {
@@ -43,9 +54,29 @@ if (Astro.request.method === 'POST') {
       const parsed = questionSchema.safeParse(typeof raw === 'string' ? raw : undefined);
       question = typeof raw === 'string' ? raw.slice(0, MAX_QUESTION_LENGTH) : '';
 
+      // Turnstile erst bei gültiger Frage, aber VOR dem Tageslimit und vor
+      // Anthropic: Bots sollen weder das Tagesbudget verbrauchen noch Kosten
+      // bei Anthropic verursachen.
+      const turnstile =
+        turnstileEnabled && parsed.success
+          ? await verifyTurnstile(formData.get(TURNSTILE_RESPONSE_FIELD), {
+              secret: TURNSTILE_SECRET_KEY ?? '',
+              remoteIp: Astro.clientAddress,
+              expectedAction: 'assistent',
+              allowedHostnames: allowedHostnames(Astro.url.hostname),
+              usedTokens: usedTurnstileTokens,
+              allowTestingKeys: import.meta.env.DEV, // Test-Schlüssel nur lokal
+            })
+          : { ok: true };
+
       if (!parsed.success) {
         Astro.response.status = 400;
         error = parsed.error.issues[0]?.message ?? 'Bitte prüfen Sie Ihre Frage.';
+      } else if (!turnstile.ok) {
+        // Die Frage bleibt im Textfeld stehen (siehe `question` oben).
+        Astro.response.status = 400;
+        error =
+          'Die Sicherheitsprüfung ist fehlgeschlagen oder abgelaufen. Bitte bestätigen Sie sie erneut und stellen Sie Ihre Frage noch einmal.';
       } else if (!assistantDailyBudget.take()) {
         Astro.response.status = 503;
         error = `Der Assistent hat für heute genug Fragen beantwortet. Rufen Sie uns gern an: ${site.phone}`;
@@ -111,6 +142,30 @@ if (Astro.request.method === 'POST') {
           disabled={!available}
         >{answer ? '' : question}</textarea>
 
+        {/* Spam-Schutz (Cloudflare Turnstile), wie im Kontaktformular. */}
+        {available && turnstileEnabled && (
+          <div>
+            <div
+              class="cf-turnstile"
+              data-sitekey={TURNSTILE_SITE_KEY}
+              data-action="assistent"
+              data-language="de"
+            />
+            <script
+              is:inline
+              src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+              async
+              defer
+            />
+            <noscript>
+              <p class="notice notice-info">
+                Der Spam-Schutz benötigt JavaScript. Sie erreichen uns auch
+                telefonisch unter {site.phone}.
+              </p>
+            </noscript>
+          </div>
+        )}
+
         <div class="form-footer">
           <button class="button" type="submit" disabled={!available}>Frage stellen</button>
           <span class="hint">Die Antwort dauert ein paar Sekunden.</span>
@@ -120,7 +175,7 @@ if (Astro.request.method === 'POST') {
           Ihre Frage wird zur Beantwortung an Anthropic (Claude) übermittelt.
           Bitte geben Sie keine persönlichen Daten wie Name, Adresse oder
           Telefonnummer ein. Die Antworten erstellt eine KI und können Fehler
-          enthalten – verbindlich ist nur unser Angebot. Mehr in der
+          enthalten – verbindlich ist nur unser Angebot. Mehr in der{' '}
           <a href="/datenschutz">Datenschutzerklärung</a>.
         </p>
       </form>

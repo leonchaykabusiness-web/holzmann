@@ -21,6 +21,7 @@ abgesichert, getestet und die Prüfung ist unten dokumentiert.
 | [Claude API](https://platform.claude.com) (Anthropic, offizielles SDK `@anthropic-ai/sdk`) | KI-Assistent auf `/assistent`, beantwortet Fragen zu den Leistungen |
 | [Vercel](https://vercel.com) (Region Frankfurt, `fra1`) | Hosting; jeder Push auf `main` wird automatisch veröffentlicht |
 | Cloudflare DNS | Domain `leonchayka.de`, Eintrag `holzmann` zeigt auf Vercel |
+| [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) | Unsichtbarer Bot-Schutz für Kontaktformular und KI-Assistent, ohne Bilderrätsel; Prüfung des Tokens auf dem Server |
 
 ## Lokal starten
 
@@ -51,7 +52,9 @@ src/
     ├── inquiry.ts        E-Mail-Versand über Resend (Log mit maskierter E-Mail)
     ├── inquiry.test.ts   8 Tests dazu (mit Attrappe, ohne echte E-Mails)
     ├── assistant.ts      KI-Assistent: Wissen, Regeln, Aufruf der Claude API
-    └── assistant.test.ts 11 Tests dazu (mit Attrappe, ohne echte API-Kosten)
+    ├── assistant.test.ts 11 Tests dazu (mit Attrappe, ohne echte API-Kosten)
+    ├── turnstile.ts      Bot-Schutz: Token bei Cloudflare prüfen (fail closed)
+    └── turnstile.test.ts 19 Tests dazu (mit Attrappe, ohne Netzwerk)
 ```
 
 ## Sicherheitsprüfung
@@ -74,8 +77,9 @@ Server** jedes Feld noch einmal geprüft.
 | **Ungültige oder übergroße Eingaben** | Riesige Texte, falsche Formate, fremde Felder | Zod-Schema mit Längengrenzen und Formaten; nur bekannte Felder werden gelesen, Datei-Uploads verworfen | `src/lib/contact.ts` |
 | **Header Injection** | Zeilenumbrüche in Name/Telefon könnten später eigene E-Mail-Header erzeugen | Steuerzeichen in Name sind verboten, Telefon erlaubt nur Ziffern und `+ ( ) / -` | `src/lib/contact.ts` |
 | **Spam-Bots** | Formular wird automatisiert vollgeschrieben | Verstecktes Lockvogel-Feld („Honeypot“); Bots bekommen trotzdem „Danke“ angezeigt, damit sie nicht merken, dass sie erkannt wurden | `src/lib/contact.ts`, `kontakt.astro` |
+| **Gezielte Bots** | Ein Bot füllt das Formular „richtig“ aus und umgeht den Honeypot | Cloudflare Turnstile: Das Widget erzeugt ein Einmal-Token, der Server prüft es bei Cloudflare (`siteverify`) inkl. Hostname und Formular („action“). **Fail closed**: Ist Cloudflare nicht erreichbar oder antwortet seltsam, wird abgelehnt. Jedes Token wird nur einmal akzeptiert (auch bei parallelen Anfragen). Test-Schlüssel gelten nur lokal. Beim Assistenten läuft die Prüfung vor Tageslimit und Claude-Aufruf, also bevor Kosten entstehen | `src/lib/turnstile.ts`, `kontakt.astro`, `assistent.astro` |
 | **Massenanfragen / Missbrauch** | Ein Absender schickt hunderte Anfragen | Rate-Limit: 5 Anfragen pro IP-Adresse in 10 Minuten, danach `429` | `src/lib/limits.ts` |
-| **Eingeschleuster Code allgemein, Clickjacking** | Fremde Skripte werden geladen oder die Seite wird unsichtbar in eine fremde Seite eingebettet | Sicherheits-Header: `Content-Security-Policy` (nur eigene Skripte/Styles, keine Einbettung), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. CSS wird als Datei statt inline ausgeliefert, damit die CSP keine Ausnahme braucht | `security-headers.mjs`, `astro.config.mjs` |
+| **Eingeschleuster Code allgemein, Clickjacking** | Fremde Skripte werden geladen oder die Seite wird unsichtbar in eine fremde Seite eingebettet | Sicherheits-Header: `Content-Security-Policy` (nur eigene Skripte/Styles, keine Einbettung; einzige Ausnahme: Skript und Rahmen von `challenges.cloudflare.com` für Turnstile, ohne `unsafe-inline`), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. CSS wird als Datei statt inline ausgeliefert, damit die CSP keine Ausnahme braucht | `security-headers.mjs`, `astro.config.mjs` |
 | **Doppeltes Absenden** | Neuladen der Seite schickt das Formular erneut | Weiterleitung nach dem Absenden (Post/Redirect/Get, `303`) | `kontakt.astro` |
 | **Geheimnisse im Repository** | API-Keys landen öffentlich auf GitHub | `.env*`, `*.pem`, `*.key` sind in `.gitignore`; API-Schlüssel und Empfängeradresse liegen nur als geheime Umgebungsvariablen in Vercel und werden über `astro:env` (`access: 'secret'`) erst zur Laufzeit auf dem Server gelesen | `.gitignore`, `astro.config.mjs` |
 | **Missbrauch des E-Mail-Schlüssels** | Gestohlener Schlüssel wird zum Spam-Versand genutzt | Schlüssel hat nur Senderechte („Sending access“), keinen Vollzugriff auf das Konto (Prinzip der geringsten Rechte) | Resend-Konto |
@@ -92,7 +96,7 @@ Server** jedes Feld noch einmal geprüft.
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| `npm test` | 32 von 32 Tests bestanden |
+| `npm test` | 51 von 51 Tests bestanden |
 | Live: Test-Anfrage über das Formular | Weiterleitung auf „Danke“ (`303`), Resend meldet „Delivered“ |
 | `npm run check` (TypeScript) | 0 Fehler, 0 Warnungen |
 | Live: POST an `/kontakt` mit fremder `Origin` | `403 Forbidden` – CSRF-Schutz greift |
@@ -139,9 +143,10 @@ gelten so für statische Seiten und das Kontaktformular.
   Speicher (z. B. Redis) oder eine Web Application Firewall.
 - **KI-Antworten können Fehler enthalten.** Der Assistent nennt deshalb keine
   Preise oder Zusagen und verweist für Verbindliches auf das Angebot.
-- **Honeypot** hält einfache Bots ab, keine gezielten Angriffe. Bei Bedarf wäre
-  ein datenschutzfreundliches CAPTCHA (z. B. Cloudflare Turnstile) der nächste
-  Schritt.
+- **Turnstile braucht JavaScript.** Ohne JavaScript lässt sich das Formular
+  nicht absenden; ein `<noscript>`-Hinweis nennt dann die Telefonnummer.
+  Turnstile ist erst aktiv, wenn beide Schlüssel in Vercel gesetzt sind –
+  vorher verhalten sich die Formulare wie ohne Bot-Schutz.
 
 ### Offene Punkte
 
@@ -154,6 +159,10 @@ gelten so für statische Seiten und das Kontaktformular.
       Manuelle statt automatischer Einrichtung, damit Resend keinen Zugriff
       auf das Cloudflare-Konto bekommt. Absender als Vercel-Variable
       `CONTACT_FROM_EMAIL`.
+- [ ] **Turnstile aktivieren:** Widget im Cloudflare-Dashboard anlegen
+      (Hostname `holzmann.leonchayka.de`, Modus „Managed“), dann in Vercel
+      `TURNSTILE_SITE_KEY` (öffentlich) und `TURNSTILE_SECRET_KEY` (geheim)
+      eintragen und neu veröffentlichen.
 - [ ] **KI-Assistent freischalten:** Console-Organisation mit dem Claude-Plan
       verknüpfen (monatliches API-Guthaben), API-Schlüssel als geheime
       Umgebungsvariable `ANTHROPIC_API_KEY` in Vercel eintragen.
@@ -162,7 +171,7 @@ gelten so für statische Seiten und das Kontaktformular.
       Einwilligungstext im Kontaktformular behauptete „keine Weitergabe an
       Dritte“, obwohl die Mail über Resend läuft.
 - [ ] Für einen echten Betrieb zusätzlich: Verträge zur Auftragsverarbeitung
-      (AVV) mit Vercel, Resend und Anthropic (alle US-Anbieter) und eine
+      (AVV) mit Vercel, Resend, Anthropic und Cloudflare (alle US-Anbieter) und eine
       juristische Prüfung der Rechtstexte.
 
 ### Konten und Infrastruktur

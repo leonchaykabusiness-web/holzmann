@@ -13,11 +13,16 @@ export const securityHeaders = {
   // von unserer eigenen Domain. Eingeschleuster Code (XSS) wird blockiert.
   'Content-Security-Policy': [
     "default-src 'self'",
-    "script-src 'self'",
+    // Ausnahme: das Spam-Schutz-Skript von Cloudflare Turnstile (nur auf den
+    // Formularseiten eingebunden). Laut Cloudflare-Doku ist das die nötige Freigabe.
+    "script-src 'self' https://challenges.cloudflare.com",
     "style-src 'self'",
     "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self'",
+    // Das Turnstile-Widget läuft in einem iframe von Cloudflare. Ohne diese
+    // Zeile gälte default-src 'self' und der Browser würde es blockieren.
+    'frame-src https://challenges.cloudflare.com',
     "form-action 'self'", // Formulare dürfen nur an uns selbst gehen
     "frame-ancestors 'none'", // Seite darf nicht in fremde Seiten eingebettet werden
     "base-uri 'self'",

@@ -29,6 +29,13 @@ export default defineConfig({
       CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Schlüssel für den KI-Assistenten (Anthropic Claude API).
       ANTHROPIC_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Spam-Schutz Cloudflare Turnstile (siehe src/lib/turnstile.ts).
+      // Der Sitekey ist absichtlich öffentlich: Er steht ohnehin im HTML, damit
+      // das Widget im Browser weiß, zu welcher Website es gehört.
+      TURNSTILE_SITE_KEY: envField.string({ context: 'server', access: 'public', optional: true }),
+      // Der geheime Schlüssel prüft die Tokens auf dem Server und darf nie in
+      // den Browser. Turnstile ist nur aktiv, wenn BEIDE Schlüssel gesetzt sind.
+      TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Absender. Ohne eigene Domain bei Resend nur diese Test-Adresse möglich.
       CONTACT_FROM_EMAIL: envField.string({
         context: 'server',

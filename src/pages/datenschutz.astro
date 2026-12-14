@@ -10,8 +10,12 @@ import { site } from '../data/site';
 >
   <h2>Das Wichtigste in Kürze</h2>
   <ul>
-    <li>Keine Cookies, kein Tracking, keine Werbung, keine Analyse-Werkzeuge.</li>
-    <li>Keine externen Schriften, Bilder oder Skripte: Ihr Browser lädt nur Dateien von dieser Website.</li>
+    <li>Kein Tracking, keine Werbung, keine Analyse-Werkzeuge.</li>
+    <li>
+      Keine externen Schriften, Bilder oder Skripte. Einzige Ausnahme: Auf den
+      Seiten Kontakt und KI-Assistent lädt Ihr Browser den Spam-Schutz
+      Cloudflare Turnstile (siehe Abschnitt 5).
+    </li>
     <li>Daten fallen nur an, wenn Sie die Seite aufrufen, das Kontaktformular nutzen oder dem KI-Assistenten eine Frage stellen.</li>
   </ul>
 
@@ -80,7 +84,39 @@ import { site } from '../data/site';
     Betrieb (Art. 6 Abs. 1 lit. f DSGVO).
   </p>
 
-  <h2>5. Ihre Rechte</h2>
+  <h2>5. Spam-Schutz mit Cloudflare Turnstile</h2>
+  <p>
+    Das Kontaktformular und der KI-Assistent sind durch Cloudflare Turnstile
+    geschützt, einen Dienst der Cloudflare, Inc. (USA). Turnstile prüft, ob ein Mensch oder ein
+    automatisiertes Programm (Bot) das Formular abschickt. Dazu lädt Ihr
+    Browser auf diesen beiden Seiten ein Skript und ein kleines Prüffeld von
+    Cloudflare.
+  </p>
+  <p>
+    Dabei verarbeitet Cloudflare nach eigenen Angaben technische Merkmale
+    Ihres Browsers und Ihrer Verbindung, insbesondere IP-Adresse,
+    Browser-Kennung (User-Agent), Merkmale der verschlüsselten Verbindung und
+    die Website, auf der die Prüfung stattfindet. Ihre Eingaben im Formular
+    (Name, Nachricht, Frage) sieht Cloudflare nicht. Laut Cloudflare dienen
+    die Daten nur dazu, Menschen von Bots zu unterscheiden, nicht dazu, Sie zu
+    identifizieren oder Werbung anzuzeigen. Für die Bot-Erkennung handelt
+    Cloudflare in unserem Auftrag; zur Verbesserung der Bot-Erkennung
+    verarbeitet Cloudflare die Daten zusätzlich in eigener Verantwortung.
+  </p>
+  <p>
+    Rechtsgrundlage ist unser berechtigtes Interesse, die Formulare vor Spam
+    und Missbrauch zu schützen (Art. 6 Abs. 1 lit. f DSGVO). Soweit dafür
+    Informationen in Ihrem Browser gespeichert oder ausgelesen werden, ist das
+    für den von Ihnen gewünschten Dienst, das Absenden des Formulars,
+    unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Daten können in die USA
+    übermittelt werden; dafür stützt sich Cloudflare auf das EU-US Data
+    Privacy Framework bzw. Standardvertragsklauseln. Mehr in der{' '}
+    <a href="https://www.cloudflare.com/de-de/turnstile-privacy-policy/">Turnstile-Datenschutzerklärung</a>
+    und der{' '}
+    <a href="https://www.cloudflare.com/de-de/privacypolicy/">Datenschutzerklärung von Cloudflare</a>.
+  </p>
+
+  <h2>6. Ihre Rechte</h2>
   <p>Sie haben das Recht auf</p>
   <ul>
     <li>Auskunft über Ihre gespeicherten Daten (Art. 15 DSGVO),</li>
