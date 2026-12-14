@@ -145,9 +145,15 @@ gelten so für statische Seiten und das Kontaktformular.
 
 ### Offene Punkte
 
-- [ ] **Eigene Absender-Domain bei Resend** (z. B. `mail.leonchayka.de`) mit
-      DKIM-Signatur und EU-Region. Bis dahin sendet Resend von
-      `onboarding@resend.dev` und nur an die Adresse des Kontoinhabers.
+- [x] **Eigene Absender-Domain bei Resend:** Anfragen kommen von
+      `kontakt@mail.leonchayka.de` statt `onboarding@resend.dev`. Eigene
+      Subdomain, damit SPF/DMARC der Hauptdomain (IONOS-Postfach) unberührt
+      bleiben. Drei DNS-Einträge in Cloudflare (DKIM-Schlüssel als TXT,
+      zwei CNAMEs für SPF und Bounces), „DNS only“, kein MX (die Seite
+      empfängt keine Mails). Region EU (Irland), Klick-/Öffnungs-Tracking aus.
+      Manuelle statt automatischer Einrichtung, damit Resend keinen Zugriff
+      auf das Cloudflare-Konto bekommt. Absender als Vercel-Variable
+      `CONTACT_FROM_EMAIL`.
 - [ ] **KI-Assistent freischalten:** Console-Organisation mit dem Claude-Plan
       verknüpfen (monatliches API-Guthaben), API-Schlüssel als geheime
       Umgebungsvariable `ANTHROPIC_API_KEY` in Vercel eintragen.
