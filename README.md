@@ -101,6 +101,8 @@ Server** jedes Feld noch einmal geprüft.
 | `npm run check` (TypeScript) | 0 Fehler, 0 Warnungen |
 | Live: POST an `/kontakt` mit fremder `Origin` | `403 Forbidden` – CSRF-Schutz greift |
 | Live: ungültige Eingaben | `400`, Fehlermeldungen pro Feld |
+| Live mit Turnstile: POST ohne Token, mit gefälschtem und mit Cloudflare-Test-Token | Jeweils `400` „Sicherheitsprüfung fehlgeschlagen“, Eingaben bleiben erhalten, keine E-Mail |
+| Live: Widget auf Desktop, 375 px und 320 px Breite | Wird angezeigt, kein horizontales Scrollen, keine CSP-Fehler in der Konsole |
 | Live: `"><script>alert(1)</script>` im Namen und `</textarea><script>` in der Nachricht | Wird als `&quot;>` bzw. `&lt;script&gt;` ausgegeben – kein Ausbruch aus dem Feld möglich |
 | Live: HTTPS | Automatische Weiterleitung, HSTS gesetzt (von Vercel) |
 | Lokal: alle statischen Seiten mit aktiver CSP im Browser | Darstellung korrekt, keine CSP-Verstöße in der Konsole |
@@ -159,10 +161,12 @@ gelten so für statische Seiten und das Kontaktformular.
       Manuelle statt automatischer Einrichtung, damit Resend keinen Zugriff
       auf das Cloudflare-Konto bekommt. Absender als Vercel-Variable
       `CONTACT_FROM_EMAIL`.
-- [ ] **Turnstile aktivieren:** Widget im Cloudflare-Dashboard anlegen
-      (Hostname `holzmann.leonchayka.de`, Modus „Managed“), dann in Vercel
-      `TURNSTILE_SITE_KEY` (öffentlich) und `TURNSTILE_SECRET_KEY` (geheim)
-      eintragen und neu veröffentlichen.
+- [x] **Turnstile aktiviert:** Widget im Cloudflare-Dashboard (Hostname
+      `holzmann.leonchayka.de`, Modus „Managed“, ohne Pre-Clearance, damit
+      keine zusätzlichen Cookies entstehen). In Vercel `TURNSTILE_SITE_KEY`
+      (Config, öffentlich) und `TURNSTILE_SECRET_KEY` (Secret, von Hand
+      eingetragen, nie über die KI). Vor echtem Betrieb: geheimen Schlüssel
+      rotieren.
 - [ ] **KI-Assistent freischalten:** Console-Organisation mit dem Claude-Plan
       verknüpfen (monatliches API-Guthaben), API-Schlüssel als geheime
       Umgebungsvariable `ANTHROPIC_API_KEY` in Vercel eintragen.
