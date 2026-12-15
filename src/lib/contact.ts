@@ -153,8 +153,8 @@ export function createRateLimiter(options: {
 
   /**
    * Löscht Adressen, deren letzter Zugriff länger als das Zeitfenster her ist.
-   * Datenschutz: So bleibt eine IP-Adresse höchstens ein Zeitfenster lang
-   * gespeichert – genau das steht in der Datenschutzerklärung.
+   * Läuft nur, wenn eine neue Anfrage kommt (es gibt keinen Timer). Deshalb
+   * steht in der Datenschutzerklärung: gelöscht "bei einer der nächsten Anfragen".
    */
   function aufraeumen(current: number) {
     letztesAufraeumen = current;
