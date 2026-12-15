@@ -44,7 +44,7 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
   /* Steht auf jeder Seite ganz oben: Niemand soll die Firma für echt halten. */
   .demo-zeile {
     margin: 0;
-    padding: 0.45rem var(--rand) 0.4rem;
+    padding: 0.45rem max(var(--rand), (100% - var(--breite)) / 2) 0.4rem;
     background: var(--tusche);
     color: var(--auf-dunkel);
     font-size: 0.95rem;

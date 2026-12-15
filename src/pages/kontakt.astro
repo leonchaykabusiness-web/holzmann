@@ -151,7 +151,7 @@ const fieldIds = (field: keyof ContactErrors) => ({
       </dl>
     </div>
 
-    <div class="formular verzinkt" id="formular">
+    <div class="formular" id="formular">
         <h2>Anfrage senden</h2>
 
         {
@@ -342,12 +342,12 @@ const fieldIds = (field: keyof ContactErrors) => ({
     display: block;
   }
 
-  /* Das Formular ist ein weißes Blatt, das oben in das Papier verzinkt ist. */
+  /* Das Formular liegt als weißes Blatt auf dem Papier. */
   .formular {
     align-self: start;
     padding: clamp(1.5rem, 3.5vw, 3.25rem);
     background: var(--blatt);
-    border-bottom: 1.5px solid var(--tusche);
+    border: 1.5px solid var(--tusche);
   }
   .formular h2 {
     margin-bottom: 1.75rem;
@@ -357,14 +357,12 @@ const fieldIds = (field: keyof ContactErrors) => ({
     .formular {
       margin-inline: calc(-1 * var(--rand));
       padding-inline: var(--rand);
+      border-inline: 0;
     }
   }
   @media (min-width: 60rem) {
     .seite {
       grid-template-columns: 1fr 1fr;
-    }
-    .formular {
-      margin-top: var(--zinken);
     }
   }
 

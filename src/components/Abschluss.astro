@@ -25,8 +25,9 @@ const { titel = 'Sie haben eine Idee?' } = Astro.props;
 
 <style>
   .abschluss {
-    padding-block: clamp(3.5rem, 8vw, 7.5rem);
-    background: var(--eiche) url('/bilder/eiche-1600.webp') center / 1600px;
+    padding-block: clamp(3.5rem, 8vw, 7.5rem) calc(clamp(3.5rem, 8vw, 7.5rem) + var(--zinken));
+    background: var(--holzton) url('/bilder/eiche-1600.webp') center / 1600px;
+    background-blend-mode: multiply;
   }
   .container {
     display: grid;

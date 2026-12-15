@@ -34,7 +34,8 @@ import { processSteps } from '../data/site';
   li::before {
     content: counter(schritt);
     position: absolute;
-    background-color: var(--eiche);
+    background-color: var(--holzton);
+    background-blend-mode: normal, normal, multiply;
     color: var(--tusche);
     font-family: var(--schrift-titel);
     line-height: 1;
@@ -70,6 +71,7 @@ import { processSteps } from '../data/site';
     li::before {
       inset: 0 0 auto 0;
       height: 8rem;
+      background-blend-mode: normal, normal, normal, multiply;
       padding: 1.6rem 0 0 1rem;
       font-size: 5.5rem;
       background-image:

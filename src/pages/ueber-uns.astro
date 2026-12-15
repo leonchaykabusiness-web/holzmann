@@ -50,7 +50,10 @@ const values = [
 
   <section class="abschnitt dunkel verzinkt werte">
     <div class="container">
-      <h2>Wofür wir stehen</h2>
+      <div class="links">
+        <h2>Wofür wir stehen</h2>
+        <Foto name="stapel" sizes="(min-width: 60rem) 30vw, 100vw" />
+      </div>
       <ul>
         {
           values.map((value) => (
@@ -76,7 +79,6 @@ const values = [
     padding: clamp(2.5rem, 7vw, 7rem) var(--rand) 2.5rem;
   }
   h1 {
-    max-width: 6em;
     margin-bottom: clamp(1.75rem, 3.5vw, 3rem);
     /* "Familienbetrieb" muss auch bei 320 px in eine Zeile passen */
     font-size: clamp(2.6rem, 6.6vw, 6.6rem);
@@ -192,7 +194,16 @@ const values = [
     display: grid;
     gap: 2.5rem 4rem;
   }
+  .links :global(img) {
+    width: 100%;
+    max-width: 28rem;
+    margin-top: 2rem;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 78%;
+  }
   .werte ul {
+    align-self: end;
     list-style: none;
   }
   .werte li {

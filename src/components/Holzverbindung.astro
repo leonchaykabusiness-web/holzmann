@@ -25,7 +25,7 @@ const quelle = (name: string) => ({
   srcset: `/bilder/${name}-1000.webp 1000w, /bilder/${name}-1600.webp 1600w`,
   sizes,
   width: 2000,
-  height: 1600,
+  height: 2000,
 });
 ---
 
@@ -37,8 +37,8 @@ const quelle = (name: string) => ({
     alt="Eckverbindung aus zwei Brettern: Die Schwalbenschwänze des hellen Eichenbretts greifen in die Zinken des dunklen Nussbaumbretts"
     fetchpriority="high"
   />
-  {/* Bemaßung in denselben Koordinaten wie das Bild (2000 × 1600). */}
-  <svg class="masse" viewBox="0 0 2000 1600" aria-hidden="true">
+  {/* Bemaßung in denselben Koordinaten wie das Bild (2000 × 2000). */}
+  <svg class="masse" viewBox="0 0 2000 2000" aria-hidden="true">
     <defs>
       <marker id="strich" viewBox="-10 -10 20 20" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
         <path d="M-9 9 9 -9" fill="none" stroke="#b3201b" stroke-width="3"></path>
@@ -61,9 +61,9 @@ const quelle = (name: string) => ({
 <style>
   .verbindung {
     position: relative;
-    aspect-ratio: 2000 / 1600;
-    /* Weg, den das Eichenbrett zurücklegt: 70 mm im Modell = 12,454 % der Bildhöhe. */
-    --weg: 12.454%;
+    aspect-ratio: 2000 / 2000;
+    /* Weg, den das Eichenbrett zurücklegt: 70 mm im Modell = 9,963 % der Bildhöhe. */
+    --weg: 9.963%;
   }
   img,
   svg {

@@ -22,6 +22,8 @@
   --auf-dunkel: #eef1f0;
   --auf-dunkel-2: #b7c3ca;
   --eiche: #d9b98c;
+  /* Wird mit dem Furnier-Scan multipliziert, damit Eiche überall gleich warm aussieht */
+  --holzton: #f4dcb2;
 
   --schrift-titel: 'Gidole', 'DIN Alternate', 'Bahnschrift', 'Segoe UI', sans-serif;
   --schrift-text: 'Barlow', 'Segoe UI', system-ui, sans-serif;
@@ -194,6 +196,7 @@ figure {
   inset: auto 0 calc(100% - 1px);
   height: var(--zinken);
   background: inherit;
+  background-blend-mode: inherit;
   --maske: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30'%3E%3Cpath d='M25 30 20 0H100L95 30Z'/%3E%3C/svg%3E");
   -webkit-mask: var(--maske) center / auto 100% repeat-x;
   mask: var(--maske) center / auto 100% repeat-x;

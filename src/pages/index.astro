@@ -90,7 +90,7 @@ const [schrank, tisch, tuer] = projects;
             <figure class={name}>
               <Moebelbild name={name as 'tisch' | 'tuer'} alt={alt} sizes={sizes} />
               <figcaption>
-                <Moebelbild name={name as 'tisch' | 'tuer'} strich alt="" sizes="12rem" class="skizze" />
+                <Moebelbild name={name as 'tisch' | 'tuer'} skizze alt="" sizes="12rem" class="skizze" />
                 <div>
                   <h3>{p.title}</h3>
                   <p class="legende">
@@ -143,7 +143,7 @@ const [schrank, tisch, tuer] = projects;
   }
   .bild {
     width: 130%;
-    margin: -1rem 0 -16% -2%;
+    margin: -1rem 0 -45% -2%;
   }
   .schriftfeld {
     position: relative;
@@ -173,7 +173,11 @@ const [schrank, tisch, tuer] = projects;
       min-height: min(53vw, 54rem);
     }
     .text {
-      padding-bottom: 11rem;
+      padding-bottom: 5rem;
+    }
+    /* schmal genug, dass der Text nie auf dem Nussbaumbrett liegt */
+    .text .lead {
+      max-width: min(27rem, 33vw);
     }
     .bild {
       position: absolute;
@@ -306,12 +310,12 @@ const [schrank, tisch, tuer] = projects;
   }
   .paar figcaption {
     display: grid;
-    grid-template-columns: 6.5rem 1fr;
+    grid-template-columns: 9rem 1fr;
     gap: 1.25rem;
     margin-top: 1.25rem;
   }
   .paar .tuer figcaption {
-    grid-template-columns: 4.25rem 1fr;
+    grid-template-columns: 5.5rem 1fr;
   }
   .paar h3 {
     margin-bottom: 0.4rem;
