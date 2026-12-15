@@ -94,7 +94,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     ul {
       justify-content: space-between;
       gap: 0 0.75rem;
-      font-size: 1rem;
+      font-size: clamp(0.875rem, 4.2vw, 1rem);
     }
   }
 </style>

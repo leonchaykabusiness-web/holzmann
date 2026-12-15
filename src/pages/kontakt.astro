@@ -330,6 +330,11 @@ const fieldIds = (field: keyof ContactErrors) => ({
   dd {
     min-width: 0;
   }
+  @media (max-width: 24rem) {
+    dl div {
+      grid-template-columns: 4.5rem 1fr;
+    }
+  }
   .gross {
     font-family: var(--schrift-titel);
     font-size: clamp(1.7rem, 2.8vw, 2.5rem);
@@ -399,9 +404,15 @@ const fieldIds = (field: keyof ContactErrors) => ({
   }
   .notice-info,
   .notice-success {
+    padding: 0;
+    border: 0;
+    background: none;
     margin: 0;
   }
   .notice-success {
+    padding: 0;
+    border: 0;
+    background: none;
     font-family: var(--schrift-titel);
     font-size: 1.5rem;
     line-height: 1.35;

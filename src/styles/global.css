@@ -97,6 +97,11 @@ a:hover {
   color: var(--rotstift);
 }
 
+/* Telefonnummern nie umbrechen */
+a[href^='tel:'] {
+  white-space: nowrap;
+}
+
 img,
 svg {
   display: block;
@@ -272,7 +277,7 @@ textarea {
   opacity: 1;
 }
 
-[aria-invalid='true'] {
+[aria-invalid='true']:not([type='checkbox']) {
   border-color: var(--rotstift) !important;
   box-shadow: inset 4px 0 0 var(--rotstift);
 }

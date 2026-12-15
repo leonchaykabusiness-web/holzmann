@@ -7,8 +7,9 @@ abgesichert, getestet und die Prüfung ist unten dokumentiert.
 
 **Live:** https://holzmann.leonchayka.de
 
-> Firma, Adresse und Telefonnummer sind ausgedacht. Anfragen über das Formular
-> werden per E-Mail an den Entwickler zugestellt.
+> Firma, Adresse und Telefonnummer sind ausgedacht. Die Nummer stammt aus dem Block
+> 030 23125 000–999, den die Bundesnetzagentur für erfundene Figuren freihält.
+> Anfragen über das Formular werden per E-Mail an den Entwickler zugestellt.
 
 ## Technik
 
@@ -42,9 +43,12 @@ security-headers.mjs   Sicherheits-Header (CSP usw.) für alle Seiten
 src/
 ├── pages/            Seiten: Start, Leistungen, Über uns, KI-Assistent, Kontakt,
 │                     Impressum, Datenschutz
-├── components/       Kopf- und Fußzeile
+├── components/       Kopf- und Fußzeile, Holzverbindung (Titelbild), Schnittbild,
+│                     Ablauf, Fotos
 ├── layouts/          Grundgerüst jeder Seite, Vorlage für Rechtstexte
 ├── data/site.ts      Firmendaten an einer Stelle
+├── data/bilder.ts    Fotos mit Beschreibung, Urheber, Lizenz und Quelle
+├── styles/global.css Farben, Schriften, Schwalbenschwanz-Kante
 └── lib/
     ├── contact.ts        Prüfregeln, Honeypot, Rate-Limiter
     ├── contact.test.ts   13 Tests dazu
@@ -55,7 +59,36 @@ src/
     ├── assistant.test.ts 11 Tests dazu (mit Attrappe, ohne echte API-Kosten)
     ├── turnstile.ts      Bot-Schutz: Token bei Cloudflare prüfen (fail closed)
     └── turnstile.test.ts 19 Tests dazu (mit Attrappe, ohne Netzwerk)
+public/bilder/            Fotos und berechnete Bilder als WebP in mehreren Größen
+werkzeug/moebelbilder/    Programm, das Möbel und Holzverbindung berechnet
 ```
+
+## Gestaltung und Bilder
+
+**Idee:** Die Website ist ein Zeichnungsblatt aus der Werkstatt. Papier und Tusche sind
+kühl, Farbe kommt nur vom Holz und vom Rotstift (Maße, Schnittlinien, Unterstreichungen).
+Abschnitte greifen mit Schwalbenschwänzen ineinander wie zwei Bretter. Überschriften
+stehen in Gidole, einer freien DIN-Schrift, der Text in Barlow. Beide Schriften liegen auf
+dem eigenen Server.
+
+- **Titelbild:** Die Schwalbenschwanzverbindung schließt sich beim Laden einmal. Das ist
+  kein Video und braucht kein JavaScript: Neun durchsichtige Bildebenen liegen
+  übereinander, CSS schiebt die vier Eichen-Ebenen nach unten (`Holzverbindung.astro`).
+- **Schnittbild:** Links Zeichnung, rechts Schrank. Die rote Linie ist ein normaler
+  Schieberegler und damit auch per Tastatur bedienbar (`Schnittbild.astro`). Ohne
+  JavaScript bleibt sie in der Mitte stehen.
+- **Bewegung reduzieren:** Wer das im System einstellt, sieht sofort den Endzustand.
+- **Möbelbilder:** Schrank, Tisch, Tür und Holzverbindung sind erfundene Entwürfe und keine
+  Fotos. Ein kleines C-Programm (`werkzeug/moebelbilder`) verfolgt Lichtstrahlen durch ein
+  3D-Modell (Path Tracing). Die Holzoberflächen sind echte Furnier-Scans von Poly Haven
+  (CC0). Zeichnung und Bild kommen aus demselben Modell und passen deshalb genau
+  übereinander. Auf der Website sind sie als Beispielentwurf gekennzeichnet.
+- **Fotos:** fünf Werkstattfotos von Wikimedia Commons (CC BY 2.0 und gemeinfrei). Urheber,
+  Lizenz und Quelle stehen in `src/data/bilder.ts`; das Impressum baut daraus den
+  Bildnachweis.
+- **CSP:** Für das Design war keine Lockerung nötig. `assetsInlineLimit: 0` in
+  `astro.config.mjs` sorgt dafür, dass auch kleine Skripte und Schriften als Datei
+  ausgeliefert werden und nicht im HTML landen.
 
 ## Sicherheitsprüfung
 

@@ -307,9 +307,11 @@ if (Astro.request.method === 'POST') {
     padding: 0 0 1.5rem;
   }
   .antwort {
-    padding: 1.5rem;
-    background: var(--holzton) url('/bilder/eiche-1600.webp') center / 1400px;
-    background-blend-mode: multiply;
+    padding: 1.5rem 1.5rem 1.5rem 2.75rem;
+    /* weißes Blatt auf einer Eichenleiste: links bleibt ein Streifen Holz sichtbar */
+    background:
+      linear-gradient(var(--blatt), var(--blatt)) 1.25rem 0 no-repeat,
+      var(--eiche) url('/bilder/eiche-1600.webp') center / 1400px;
   }
   .who {
     display: block;

@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { site } from '../data/site';
 import {
   askAssistant,
   buildSystemPrompt,
@@ -90,7 +91,7 @@ describe('askAssistant', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const result = await askAssistant('…', fakeMessages({ stop_reason: 'refusal', content: [] }));
     expect(result.status).toBe('declined');
-    expect(result.answer).toContain('030 000 000 00');
+    expect(result.answer).toContain(site.phone);
   });
 
   it('fängt API-Fehler ab und loggt weder Frage noch Fehlermeldung', async () => {
