@@ -14,7 +14,11 @@ export const HONEYPOT_FIELD = 'website';
 // Steuerzeichen wie Zeilenumbrüche haben in Name oder Telefonnummer nichts zu
 // suchen. Wichtig für später: Landen solche Werte in E-Mail-Headern, könnten
 // Angreifer damit eigene Header einschleusen ("Header Injection").
-const NO_CONTROL_CHARS = /^[^\p{Cc}]*$/u;
+// \p{Cf} sind unsichtbare Formatzeichen, z. B. U+202E (dreht die Schreibrichtung
+// um) oder Zero-Width-Zeichen. Damit ließe sich der Betreff im Postfach des
+// Inhabers optisch fälschen. U+2028/U+2029 sind Unicode-Zeilenumbrüche, die
+// nicht zu \p{Cc} gehören, manche Programme aber trotzdem als Umbruch lesen.
+const NO_CONTROL_CHARS = /^[^\p{Cc}\p{Cf}\u2028\u2029]*$/u;
 
 export const contactSchema = z.object({
   name: z
@@ -99,6 +103,35 @@ export function validateContact(formData: FormData): ContactResult {
 }
 
 /**
+ * Macht aus einer IP-Adresse den Schlüssel für den Rate-Limiter.
+ * IPv6: Ein Haushalt bekommt meist ein ganzes /64-Netz (2^64 Adressen) und kann
+ * daraus beliebig viele Adressen nehmen. Zählten wir jede einzeln, wäre das
+ * Limit wirkungslos. Deshalb zählen wir pro /64-Netz (die ersten 4 Blöcke).
+ * IPv4 und alles Unbekannte bleibt unverändert.
+ */
+export function limiterKey(ip: string): string {
+  const adresse = ip.trim().toLowerCase().replace(/^\[|\]$/g, '').split('%')[0]!;
+  if (!adresse.includes(':')) return adresse;
+
+  // IPv4 in IPv6 verpackt ("::ffff:1.2.3.4") ist in Wahrheit eine IPv4-Adresse.
+  const ipv4 = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(adresse);
+  if (ipv4) return ipv4[1]!;
+
+  // "::" kürzt beliebig viele Null-Blöcke ab: wieder auf 8 Blöcke auffüllen.
+  const [vorne = '', hinten] = adresse.split('::');
+  const vorneBloecke = vorne ? vorne.split(':') : [];
+  const hintenBloecke = hinten ? hinten.split(':') : [];
+  const fehlend = hinten === undefined ? 0 : 8 - vorneBloecke.length - hintenBloecke.length;
+  const bloecke = [...vorneBloecke, ...Array<string>(Math.max(fehlend, 0)).fill('0'), ...hintenBloecke];
+  if (bloecke.length !== 8) return adresse; // ungültig: lieber unverändert zählen
+
+  return `${bloecke
+    .slice(0, 4)
+    .map((block) => block.replace(/^0+(?=.)/, ''))
+    .join(':')}::/64`;
+}
+
+/**
  * Einfache Begrenzung, wie oft eine IP-Adresse das Formular abschicken darf.
  *
  * Bewusste Einschränkung: Die Zählung liegt im Arbeitsspeicher. Auf Vercel
@@ -111,19 +144,45 @@ export function createRateLimiter(options: {
   limit: number;
   windowMs: number;
   now?: () => number;
+  /** Höchstzahl gespeicherter Adressen (Schutz vor vollem Arbeitsspeicher). */
+  maxKeys?: number;
 }) {
-  const { limit, windowMs, now = Date.now } = options;
+  const { limit, windowMs, now = Date.now, maxKeys = 10_000 } = options;
   const hits = new Map<string, number[]>();
+  let letztesAufraeumen = now();
+
+  /**
+   * Löscht Adressen, deren letzter Zugriff länger als das Zeitfenster her ist.
+   * Datenschutz: So bleibt eine IP-Adresse höchstens ein Zeitfenster lang
+   * gespeichert – genau das steht in der Datenschutzerklärung.
+   */
+  function aufraeumen(current: number) {
+    letztesAufraeumen = current;
+    for (const [k, zeiten] of hits) {
+      if (current - zeiten[zeiten.length - 1]! >= windowMs) hits.delete(k);
+    }
+  }
 
   return {
     /** Gibt `true` zurück, wenn die Anfrage erlaubt ist, und zählt sie mit. */
-    allow(key: string): boolean {
+    allow(ip: string): boolean {
       const current = now();
+      const key = limiterKey(ip);
+
+      // Höchstens einmal pro Minute über alle Einträge laufen: Das hält die
+      // Map klein, ohne jede Anfrage auszubremsen.
+      if (current - letztesAufraeumen >= 60_000) aufraeumen(current);
+
       const recent = (hits.get(key) ?? []).filter((time) => current - time < windowMs);
 
-      // Aufräumen, damit die Map nicht unbegrenzt wächst.
-      if (hits.size > 10_000) {
-        hits.clear();
+      // Speicher voll und die Adresse ist neu: ablehnen ("fail closed").
+      // Früher wurde hier die ganze Map geleert – damit hätte ein Angreifer
+      // mit vielen Adressen alle Zähler zurücksetzen können, auch seine eigenen.
+      if (!hits.has(key) && hits.size >= maxKeys) {
+        // Vielleicht ist inzwischen etwas abgelaufen. Höchstens einmal pro
+        // Sekunde nachsehen, sonst kostet jede abgelehnte Anfrage einen Durchlauf.
+        if (current - letztesAufraeumen >= 1000) aufraeumen(current);
+        if (hits.size >= maxKeys) return false;
       }
 
       if (recent.length >= limit) {
