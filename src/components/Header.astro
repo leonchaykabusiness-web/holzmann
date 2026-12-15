@@ -1,27 +1,24 @@
 ---
 import { navigation, site } from '../data/site';
+import Logo from './Logo.astro';
 
 // Aktuellen Pfad ohne Schrägstrich am Ende, damit "/leistungen/" und
 // "/leistungen" gleich behandelt werden.
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
-<header class="site-header">
-  <div class="container header-inner">
-    <a href="/" class="logo">
-      <span class="logo-mark" aria-hidden="true">H</span>
+<header class="kopf">
+  <div class="container innen">
+    <a href="/" class="marke">
+      <Logo />
       <span>{site.name}</span>
     </a>
     <nav aria-label="Hauptnavigation">
       <ul>
         {
           navigation.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class={item.href === '/kontakt' ? 'nav-cta' : undefined}
-                aria-current={currentPath === item.href ? 'page' : undefined}
-              >
+            <li class={item.href === '/' ? 'start' : undefined}>
+              <a href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>
                 {item.label}
               </a>
             </li>
@@ -33,91 +30,71 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 </header>
 
 <style>
-  .site-header {
-    background: rgb(255 255 255 / 0.94);
-    border-bottom: 1px solid var(--color-border);
+  .kopf {
+    position: relative;
+    z-index: 2;
+    background: var(--blatt);
+    border-bottom: 1.5px solid var(--tusche);
   }
-  /* Ab Tablet-Breite bleibt die Kopfzeile beim Scrollen oben sichtbar.
-     Auf dem Handy nicht, damit sie nicht den halben Bildschirm belegt. */
-  @media (min-width: 48rem) {
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-    }
-  }
-  .header-inner {
+  .innen {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: stretch;
     justify-content: space-between;
-    gap: 0.75rem 2rem;
-    padding-block: 1rem;
+    gap: 0 2rem;
   }
-  .logo {
+  .marke {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-heading);
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--color-text);
+    gap: 0.7rem;
+    padding-block: 0.85rem;
+    font-family: var(--schrift-titel);
+    font-size: 1.5rem;
+    line-height: 1;
     text-decoration: none;
   }
-  .logo-mark {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 0.55rem;
-    background: linear-gradient(135deg, #a26b35, var(--color-primary-hover));
-    color: var(--color-on-primary);
+  .marke:hover {
+    color: inherit;
   }
-  nav ul {
+  ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    margin: 0;
-    padding: 0;
+    gap: 0 clamp(1rem, 2.4vw, 2.25rem);
+    height: 100%;
     list-style: none;
   }
-  nav a {
-    color: var(--color-text-muted);
-    text-decoration: none;
-    padding-block: 0.25rem;
-    border-bottom: 2px solid transparent;
-  }
-  nav a:hover {
-    color: var(--color-text);
-  }
-  nav ul {
+  li a {
+    display: flex;
     align-items: center;
+    height: 100%;
+    min-height: 2.75rem;
+    padding-top: 4px;
+    border-bottom: 4px solid transparent;
+    text-decoration: none;
   }
-  @media (max-width: 30rem) {
-    nav ul {
-      gap: 0.25rem 0.85rem;
-      font-size: 0.95rem;
+  li a:hover {
+    border-bottom-color: var(--linie);
+    color: inherit;
+  }
+  li a[aria-current='page'] {
+    border-bottom-color: var(--rotstift);
+  }
+  /* Auf schmalen Geräten führt das Logo zur Startseite, der Punkt "Start" wäre doppelt. */
+  @media (max-width: 40rem) {
+    .start {
+      display: none;
     }
-    nav a.nav-cta {
-      padding: 0.35rem 0.8rem;
+    .innen {
+      padding-bottom: 0;
     }
-  }
-  nav a[aria-current='page'] {
-    color: var(--color-text);
-    border-bottom-color: var(--color-primary);
-  }
-  /* "Kontakt" als Button hervorheben */
-  nav a.nav-cta {
-    padding: 0.45rem 1rem;
-    border: 0;
-    border-radius: 999px;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-    font-weight: 600;
-  }
-  nav a.nav-cta:hover,
-  nav a.nav-cta[aria-current='page'] {
-    background: var(--color-primary-hover);
-    color: var(--color-on-primary);
+    nav {
+      width: 100%;
+      border-top: 1px solid var(--linie);
+    }
+    ul {
+      justify-content: space-between;
+      gap: 0 0.75rem;
+      font-size: 1rem;
+    }
   }
 </style>

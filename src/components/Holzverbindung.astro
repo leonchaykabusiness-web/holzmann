@@ -1,0 +1,140 @@
+---
+// Titelbild: eine offene Schwalbenschwanzverbindung, die sich beim Laden einmal schließt.
+//
+// Wie das ohne Video und ohne JavaScript geht: Das Bild besteht aus neun Ebenen mit
+// durchsichtigem Hintergrund. Fünf gehören zum stehenden Nussbaumbrett, vier zum
+// liegenden Eichenbrett. Weil die Ansicht keine Fluchtpunkte hat (wie in einer technischen
+// Zeichnung), sieht "Brett senkt sich" auf dem Bildschirm aus wie "Ebene rutscht nach
+// unten". Genau das macht die CSS-Animation mit den vier Eichen-Ebenen. Die Reihenfolge der
+// Ebenen von hinten nach vorn sorgt dafür, dass Zinken und Schwalben sich richtig verdecken.
+// Zum Schluss blendet das fertige Bild mit den Kontaktschatten ein.
+const ebenen = [
+  { nr: 0, eiche: false },
+  { nr: 1, eiche: true },
+  { nr: 2, eiche: false },
+  { nr: 3, eiche: true },
+  { nr: 4, eiche: false },
+  { nr: 5, eiche: true },
+  { nr: 6, eiche: false },
+  { nr: 7, eiche: true },
+  { nr: 8, eiche: false },
+];
+const sizes = '(min-width: 60rem) 66vw, 130vw';
+const quelle = (name: string) => ({
+  src: `/bilder/${name}-1000.webp`,
+  srcset: `/bilder/${name}-1000.webp 1000w, /bilder/${name}-1600.webp 1600w`,
+  sizes,
+  width: 2000,
+  height: 1600,
+});
+---
+
+<div class="verbindung">
+  {ebenen.map((e) => <img class:list={['ebene', e.eiche && 'eiche']} {...quelle(`zinken-${e.nr}`)} alt="" />)}
+  <img
+    class="fertig"
+    {...quelle('zinken-zu')}
+    alt="Eckverbindung aus zwei Brettern: Die Schwalbenschwänze des hellen Eichenbretts greifen in die Zinken des dunklen Nussbaumbretts"
+    fetchpriority="high"
+  />
+  {/* Bemaßung in denselben Koordinaten wie das Bild (2000 × 1600). */}
+  <svg class="masse" viewBox="0 0 2000 1600" aria-hidden="true">
+    <defs>
+      <marker id="strich" viewBox="-10 -10 20 20" markerWidth="20" markerHeight="20" markerUnits="userSpaceOnUse" orient="auto">
+        <path d="M-9 9 9 -9" fill="none" stroke="#b3201b" stroke-width="3"></path>
+      </marker>
+    </defs>
+    <g class="hilfslinien">
+      <path d="M1185 361l134 63M1185 435l134 63"></path>
+      <path d="M1281 360v46M1281 480v46"></path>
+    </g>
+    <path class="mass" d="M1281 406v74" marker-start="url(#strich)" marker-end="url(#strich)"></path>
+    <text x="1340" y="478">26</text>
+    <path class="mass" d="M159 1010 688 1260" marker-start="url(#strich)" marker-end="url(#strich)"></path>
+    <g transform="translate(424 1135) rotate(25.3)"><rect x="-52" y="-30" width="104" height="60"></rect><text class="auf-holz" text-anchor="middle" y="15">200</text></g>
+    <path class="mass" d="M403 517 760 800H830"></path>
+    <circle cx="403" cy="517" r="8"></circle>
+    <text x="846" y="814">Neigung 1:6</text>
+  </svg>
+</div>
+
+<style>
+  .verbindung {
+    position: relative;
+    aspect-ratio: 2000 / 1600;
+    /* Weg, den das Eichenbrett zurücklegt: 70 mm im Modell = 12,454 % der Bildhöhe. */
+    --weg: 12.454%;
+  }
+  img,
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .ebene {
+    animation: weg 0.1s 2.15s both;
+  }
+  .eiche {
+    animation:
+      schliessen 1.15s 0.55s cubic-bezier(0.6, 0, 0.2, 1) both,
+      weg 0.1s 2.15s both;
+  }
+  .fertig {
+    animation: da 0.35s 1.75s both;
+  }
+  .masse {
+    animation: da 0.6s 2s both;
+  }
+  @keyframes schliessen {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(var(--weg));
+    }
+  }
+  @keyframes da {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes weg {
+    to {
+      visibility: hidden;
+    }
+  }
+  /* Ohne Bewegung: sofort das geschlossene Bild zeigen, die Einzelteile gar nicht erst. */
+  @media (prefers-reduced-motion: reduce) {
+    .ebene {
+      display: none;
+    }
+  }
+
+  path {
+    fill: none;
+    stroke: var(--rotstift);
+    stroke-width: 3;
+  }
+  .hilfslinien path {
+    stroke-width: 2;
+  }
+  rect {
+    fill: var(--papier);
+  }
+  circle {
+    fill: var(--rotstift);
+    stroke: var(--papier);
+    stroke-width: 3;
+  }
+  text {
+    fill: var(--rotstift);
+    font-family: var(--schrift-titel);
+    font-size: 46px;
+  }
+  @media (max-width: 60rem) {
+    text {
+      font-size: 58px;
+    }
+  }
+</style>

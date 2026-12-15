@@ -10,7 +10,10 @@ export const site = {
     city: '10999 Berlin-Kreuzberg',
   },
   email: 'kontakt@holzmann.example',
-  phone: '030 000 000 00',
+  // Rufnummern 030 23125 000 bis 999 hält die Bundesnetzagentur für erfundene
+  // Figuren frei. Hier kann also niemand aus Versehen einen echten Anschluss wählen.
+  phone: '030 23125 012',
+  phoneLink: 'tel:+493023125012',
   openingHours: ['Mo–Fr: 8:00–17:00 Uhr', 'Sa: nach Vereinbarung'],
 } as const;
 
@@ -23,28 +26,28 @@ export const navigation = [
 ] as const;
 
 // Leistungen: werden auf der Startseite (Kurzfassung) und auf /leistungen
-// (mit Details) angezeigt. `icon` verweist auf ein Symbol in Icon.astro.
+// (mit Details) angezeigt. `id` ist das Sprungziel auf /leistungen.
 export const services = [
   {
-    icon: 'ruler',
+    id: 'moebel',
     title: 'Möbel nach Maß',
     text: 'Einbauschränke, Bücherregale, Küchen und Tische – entworfen für Ihren Raum und Ihren Alltag.',
     details: ['Einbauschränke und Nischenlösungen', 'Bücherwände und Regale', 'Küchen und Esstische'],
   },
   {
-    icon: 'door',
+    id: 'innenausbau',
     title: 'Innenausbau',
     text: 'Türen, Treppen, Wandverkleidungen und Fensterbänke für Wohnungen, Praxen und Büros.',
     details: ['Innentüren und Zargen', 'Treppen und Geländer', 'Empfangstresen für Praxen und Büros'],
   },
   {
-    icon: 'hammer',
+    id: 'reparatur',
     title: 'Reparatur & Restaurierung',
     text: 'Wir arbeiten Erbstücke und Altbau-Elemente fachgerecht auf, statt sie zu ersetzen.',
     details: ['Altbau-Türen und Kastenfenster', 'Erbstücke und antike Möbel', 'Oberflächen mit Öl und Schellack'],
   },
   {
-    icon: 'plan',
+    id: 'planung',
     title: 'Beratung & Planung',
     text: 'Wir kommen zum Aufmaß zu Ihnen, beraten zu Holzarten und erstellen ein verbindliches Angebot.',
     details: ['Aufmaß vor Ort', 'Entwurf und Materialberatung', 'Festpreis-Angebot'],
@@ -59,24 +62,29 @@ export const processSteps = [
   { title: 'Fertigung & Montage', text: 'Wir bauen in unserer Werkstatt und montieren sauber bei Ihnen vor Ort.' },
 ] as const;
 
-// Beispielprojekte (fiktiv). `art` wählt die Zeichnung in ProjectArt.astro.
+// Beispielentwürfe (fiktiv). Es gibt sie nur als Zeichnung und als am Rechner
+// berechnetes Bild; das steht auch so auf der Website. `bild` ist der Dateiname
+// in public/bilder, `masse` sind die Maße aus dem 3D-Modell in Millimetern.
 export const projects = [
   {
-    art: 'wardrobe',
+    bild: 'schrank',
     title: 'Einbauschrank unter der Dachschräge',
     place: 'Prenzlauer Berg',
     wood: 'Eiche, geölt',
+    masse: '3200 × 600 × 2500',
   },
   {
-    art: 'table',
+    bild: 'tisch',
     title: 'Esstisch für zehn Personen',
     place: 'Friedrichshain',
     wood: 'Nussbaum, massiv',
+    masse: '3200 × 1000 × 745',
   },
   {
-    art: 'door',
+    bild: 'tuer',
     title: 'Altbau-Flügeltür restauriert',
     place: 'Kreuzberg',
     wood: 'Kiefer, lackiert',
+    masse: '1430 × 2515',
   },
 ] as const;

@@ -18,6 +18,13 @@ export default defineConfig({
     // eingeschleuste Inline-Styles komplett verbieten.
     inlineStylesheets: 'never',
   },
+  vite: {
+    build: {
+      // Auch kleine Skripte und Schriften als eigene Datei ausliefern. Sonst baut
+      // Vite sie direkt ins HTML/CSS ein, und die strenge CSP würde sie blockieren.
+      assetsInlineLimit: 0,
+    },
+  },
   // Umgebungsvariablen für den E-Mail-Versand. Astro prüft beim Start, dass
   // sie das richtige Format haben. `access: 'secret'` heißt: Die Werte landen
   // nie im Code, der an den Browser geht, und werden erst zur Laufzeit gelesen.

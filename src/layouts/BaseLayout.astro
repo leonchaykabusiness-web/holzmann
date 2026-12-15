@@ -22,12 +22,16 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <meta name="theme-color" content="#14202b" />
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
   </head>
   <body>
     <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+    <p class="demo-zeile">
+      <strong>Demo-Projekt:</strong> Diese Tischlerei ist erfunden. Gebaut von Leon Chayka
+    </p>
     <Header />
     <main id="inhalt">
       <slot />
@@ -35,3 +39,19 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
     <Footer />
   </body>
 </html>
+
+<style>
+  /* Steht auf jeder Seite ganz oben: Niemand soll die Firma für echt halten. */
+  .demo-zeile {
+    margin: 0;
+    padding: 0.45rem var(--rand) 0.4rem;
+    background: var(--tusche);
+    color: var(--auf-dunkel);
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+  .demo-zeile strong {
+    font-weight: 600;
+    color: var(--eiche);
+  }
+</style>

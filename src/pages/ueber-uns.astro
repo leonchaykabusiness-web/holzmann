@@ -1,124 +1,214 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Icon from '../components/Icon.astro';
-
-const facts = [
-  { value: '1987', label: 'gegründet in Kreuzberg' },
-  { value: '6', label: 'Tischlerinnen und Tischler' },
-  { value: '2', label: 'Auszubildende pro Jahr' },
-];
+import Foto from '../components/Foto.astro';
+import Abschluss from '../components/Abschluss.astro';
 
 const values = [
-  { icon: 'tree', title: 'Ehrliches Material', text: 'Massivholz aus der Region statt Spanplatte mit Folie.' },
-  { icon: 'hammer', title: 'Reparieren statt wegwerfen', text: 'Was sich aufarbeiten lässt, arbeiten wir auf.' },
-  { icon: 'check', title: 'Feste Zusagen', text: 'Festpreis-Angebote und Termine, auf die Sie sich verlassen können.' },
+  { title: 'Ehrliches Material', text: 'Massivholz aus der Region statt Spanplatte mit Folie.' },
+  { title: 'Reparieren statt wegwerfen', text: 'Was sich aufarbeiten lässt, arbeiten wir auf.' },
+  { title: 'Feste Zusagen', text: 'Festpreis-Angebote und Termine, auf die Sie sich verlassen können.' },
 ] as const;
 ---
 
 <BaseLayout
   title="Über uns"
-  description="Die Tischlerei Holzmann ist ein Familienbetrieb in Berlin-Kreuzberg – seit 1987 mit Werkstatt im Hinterhof."
+  description="Die Tischlerei Holzmann ist ein Familienbetrieb in Berlin-Kreuzberg, seit 1987 mit Werkstatt im Hinterhof."
 >
-  <section class="page-hero">
-    <div class="container narrow">
-      <p class="eyebrow">Über uns</p>
+  <section class="anfang">
+    <div class="text">
       <h1>Familienbetrieb seit 1987</h1>
       <p class="lead">
-        Die Tischlerei Holzmann ist ein Familienbetrieb in zweiter Generation.
-        Unsere Werkstatt liegt in einem Kreuzberger Hinterhof – mitten in der
-        Stadt und nah an unseren Kundinnen und Kunden.
+        Die Tischlerei Holzmann ist ein Familienbetrieb in zweiter Generation. Unsere Werkstatt
+        liegt in einem Kreuzberger Hinterhof, mitten in der Stadt und nah an unseren Kundinnen und
+        Kunden.
       </p>
       <p>
-        Gegründet hat den Betrieb Werner Holzmann im Jahr 1987. Heute führt
-        Tischlermeisterin Anna Holzmann die Werkstatt. Unser Anspruch ist
-        geblieben: ehrliches Handwerk, langlebige Möbel und eine Beratung, die
-        sich nach Ihren Wünschen richtet und nicht nach dem Katalog.
+        Gegründet hat den Betrieb Werner Holzmann im Jahr 1987. Heute führt Tischlermeisterin Anna
+        Holzmann die Werkstatt. Unser Anspruch ist geblieben: ehrliches Handwerk, langlebige Möbel
+        und eine Beratung, die sich nach Ihren Wünschen richtet und nicht nach dem Katalog.
       </p>
-      <p>
-        Wir bilden jedes Jahr aus, weil gutes Handwerk nur weiterlebt, wenn
-        man es weitergibt.
-      </p>
+      <p>Wir bilden jedes Jahr aus, weil gutes Handwerk nur weiterlebt, wenn man es weitergibt.</p>
     </div>
+    <figure>
+      <Foto name="werkraum" sizes="(min-width: 60rem) 45vw, 100vw" sofort />
+      <figcaption class="legende">Beispielfoto, nicht die Werkstatt Holzmann</figcaption>
+    </figure>
   </section>
 
-  <section class="section">
+  {/* Zahlen als Maßkette: eine Linie, drei Maße, wie in der Zeichnung */}
+  <section class="masskette" aria-label="Der Betrieb in Zahlen">
+    <dl class="container">
+      <div><dt>gegründet in Kreuzberg</dt><dd>1987</dd></div>
+      <div><dt>Tischlerinnen und Tischler</dt><dd>6</dd></div>
+      <div><dt>Auszubildende pro Jahr</dt><dd>2</dd></div>
+    </dl>
+  </section>
+
+  <section class="wand">
+    <Foto name="wand" sizes="100vw" />
+  </section>
+
+  <section class="abschnitt dunkel verzinkt werte">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Wofür wir stehen</p>
-        <h2>Unsere Werte</h2>
-      </div>
-      <div class="card-grid">
+      <h2>Wofür wir stehen</h2>
+      <ul>
         {
           values.map((value) => (
-            <article class="card value">
-              <span class="value-icon">
-                <Icon name={value.icon} />
-              </span>
+            <li>
               <h3>{value.title}</h3>
               <p>{value.text}</p>
-            </article>
+            </li>
           ))
         }
-      </div>
+      </ul>
     </div>
   </section>
 
-  <section class="section section-alt facts">
-    <div class="container">
-      <dl class="card-grid">
-        {
-          facts.map((fact) => (
-            <div class="card fact">
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-  </section>
+  <Abschluss titel="Lernen wir uns kennen?" />
 </BaseLayout>
 
 <style>
-  .page-hero {
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-    background: var(--color-accent-soft);
+  .anfang {
+    display: grid;
+    border-bottom: 1.5px solid var(--tusche);
   }
-  .page-hero p:last-child {
-    margin-bottom: 0;
+  .text {
+    padding: clamp(2.5rem, 7vw, 7rem) var(--rand) 2.5rem;
   }
-  .value-icon {
-    display: inline-grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    margin-bottom: 1rem;
-    border-radius: 0.75rem;
-    background: var(--color-accent-soft);
-    color: var(--color-primary);
+  h1 {
+    max-width: 6em;
+    margin-bottom: clamp(1.75rem, 3.5vw, 3rem);
+    /* "Familienbetrieb" muss auch bei 320 px in eine Zeile passen */
+    font-size: clamp(2.6rem, 6.6vw, 6.6rem);
   }
-  .value p {
-    color: var(--color-text-muted);
+  .text p:not(.lead) {
+    max-width: 36rem;
   }
-  .narrow {
-    max-width: 46rem;
+  .text .lead {
+    margin-bottom: 1.5rem;
   }
-  .facts dl {
-    margin: 0;
+  figure {
+    position: relative;
+    min-height: 0;
   }
-  .fact {
+  figure :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+  figcaption {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    padding: 0.5rem 0.9rem;
+    background: var(--papier);
+  }
+  @media (min-width: 60rem) {
+    .anfang {
+      grid-template-columns: 55fr 45fr;
+    }
+    .text {
+      align-self: end;
+      padding-right: 3rem;
+      padding-bottom: 5rem;
+      padding-left: max(var(--rand), (100vw - var(--breite)) / 2);
+    }
+    figure :global(img) {
+      height: 100%;
+      max-height: 62rem;
+      min-height: 46rem;
+      aspect-ratio: auto;
+    }
+  }
+
+  .masskette {
+    padding-block: clamp(3rem, 6vw, 5.5rem);
+    background: var(--blatt);
+  }
+  .masskette dl {
+    display: grid;
+  }
+  .masskette div {
+    position: relative;
     display: flex;
     flex-direction: column-reverse;
-    text-align: center;
+    justify-content: flex-end;
+    padding: 0 1rem 1.25rem;
+    border-bottom: 2px solid var(--rotstift);
   }
-  .fact dd {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-size: 2.5rem;
-    font-weight: 700;
-    color: var(--color-primary);
+  /* senkrechte Hilfslinien und schräge Maßstriche */
+  .masskette div::before,
+  .masskette div:last-child::after {
+    content: '';
+    position: absolute;
+    bottom: -1rem;
+    left: 0;
+    width: 1.5rem;
+    height: 2rem;
+    background:
+      linear-gradient(var(--rotstift), var(--rotstift)) 0 0 / 1.5px 100% no-repeat;
   }
-  .fact dt {
-    color: var(--color-text-muted);
+  .masskette div:last-child::after {
+    left: auto;
+    right: -1.5rem;
+  }
+  .masskette dd {
+    font-family: var(--schrift-titel);
+    font-size: clamp(4rem, 9vw, 9rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+  .masskette dt {
+    color: var(--tusche-2);
+  }
+  @media (max-width: 47.99rem) {
+    .masskette dl {
+      gap: 2.5rem;
+    }
+    .masskette div:last-child::after {
+      display: none;
+    }
+  }
+  @media (min-width: 48rem) {
+    .masskette dl {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+  }
+
+  .wand {
+    border-top: 1.5px solid var(--tusche);
+  }
+  .wand :global(img) {
+    width: 100%;
+    height: clamp(18rem, 52vw, 46rem);
+    object-fit: cover;
+    object-position: 50% 42%;
+  }
+
+  .werte {
+    padding-bottom: calc(var(--abstand) + var(--zinken));
+  }
+  .werte .container {
+    display: grid;
+    gap: 2.5rem 4rem;
+  }
+  .werte ul {
+    list-style: none;
+  }
+  .werte li {
+    padding-block: 1.5rem;
+    border-top: 1px solid rgb(238 241 240 / 0.35);
+  }
+  .werte h3 {
+    font-size: clamp(1.7rem, 2.8vw, 2.6rem);
+  }
+  .werte p {
+    margin: 0.5rem 0 0;
+    color: var(--auf-dunkel-2);
+  }
+  @media (min-width: 60rem) {
+    .werte .container {
+      grid-template-columns: 5fr 7fr;
+    }
   }
 </style>

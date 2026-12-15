@@ -1,61 +1,85 @@
 ---
-import { site } from '../data/site';
+import { navigation, site } from '../data/site';
 
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
-  <div class="container footer-inner">
-    <div>
-      <p class="footer-name">{site.name}</p>
-      <p>
+<footer class="fuss dunkel">
+  <div class="container">
+    <p class="name">{site.name}</p>
+    <div class="spalten">
+      <address>
         {site.address.street}<br />
         {site.address.city}
-      </p>
-    </div>
-    <div>
+      </address>
       <p>
-        <a href={`mailto:${site.email}`}>{site.email}</a><br />
-        Tel. {site.phone}
+        <a href={site.phoneLink}>{site.phone}</a><br />
+        <a href={`mailto:${site.email}`}>{site.email}</a>
       </p>
+      <p>
+        {site.openingHours.map((zeile) => <span class="zeile">{zeile}</span>)}
+      </p>
+      <nav aria-label="Seiten in der Fußzeile">
+        <ul>
+          {
+            navigation
+              .filter((item) => item.href !== '/')
+              .map((item) => (
+                <li>
+                  <a href={item.href}>{item.label}</a>
+                </li>
+              ))
+          }
+        </ul>
+      </nav>
+      <nav aria-label="Rechtliches">
+        <ul>
+          <li><a href="/impressum">Impressum und Bildnachweis</a></li>
+          <li><a href="/datenschutz">Datenschutz</a></li>
+        </ul>
+      </nav>
     </div>
-    <nav class="legal-links" aria-label="Rechtliches">
-      <a href="/impressum">Impressum</a>
-      <a href="/datenschutz">Datenschutz</a>
-    </nav>
-    <p class="disclaimer">
-      © {year} · Fiktives Unternehmen, Portfolio-Projekt von Leon Chayka.
+    <p class="hinweis">
+      © {year} Leon Chayka. {site.name} ist ein erfundener Betrieb, Adresse und Telefonnummer führen
+      ins Leere.
     </p>
   </div>
 </footer>
 
 <style>
-  .site-footer {
-    margin-top: 4rem;
-    background: var(--color-dark);
-    color: var(--color-on-dark);
+  .fuss {
+    padding-block: clamp(3rem, 6vw, 5.5rem) 2rem;
   }
-  .footer-inner {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 3rem;
-    padding-block: 2.5rem;
+  .name {
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+    font-family: var(--schrift-titel);
+    font-size: clamp(2.6rem, 9.6vw, 10rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
   }
-  .footer-name {
-    font-family: var(--font-heading);
-    font-weight: 700;
+  .spalten {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1.75rem 2rem;
+  }
+  address {
+    font-style: normal;
+  }
+  ul {
+    list-style: none;
+  }
+  .zeile {
+    display: block;
   }
   a {
-    color: inherit;
+    text-decoration-color: rgb(217 185 140 / 0.6);
+    text-decoration-thickness: 1px;
   }
-  .legal-links {
-    display: flex;
-    gap: 1.25rem;
-    align-items: flex-start;
-  }
-  .disclaimer {
-    flex-basis: 100%;
-    font-size: 0.875rem;
-    opacity: 0.75;
+  .hinweis {
+    margin: clamp(2rem, 4vw, 3.5rem) 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid rgb(238 241 240 / 0.25);
+    font-size: 1rem;
+    color: var(--auf-dunkel-2);
   }
 </style>

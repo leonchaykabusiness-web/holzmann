@@ -1,0 +1,191 @@
+---
+// Links Werkstattzeichnung, rechts fertiger Schrank: Die rote Schnittlinie lässt sich
+// verschieben. Technisch ist das ein normaler Schieberegler (<input type="range">), der
+// unsichtbar über dem Bild liegt. Dadurch funktionieren Maus, Finger, Pfeiltasten und
+// Screenreader von allein. Ohne JavaScript steht die Linie fest in der Mitte.
+import Moebelbild from './Moebelbild.astro';
+
+const sizes = '(min-width: 60rem) 80vw, 100vw';
+---
+
+<div class="schnittbild" data-schnittbild>
+  <Moebelbild name="schrank" strich alt="" {sizes} />
+  {/* Maße aus dem 3D-Modell, Koordinaten wie im Bild (2000 × 1380) */}
+  <svg class="masse" viewBox="0 0 2000 1380" aria-hidden="true">
+    <defs>
+      <marker id="strich-s" viewBox="-10 -10 20 20" markerWidth="22" markerHeight="22" markerUnits="userSpaceOnUse" orient="auto">
+        <path d="M-9 9 9 -9" fill="none" stroke="#b3201b" stroke-width="3"></path>
+      </marker>
+    </defs>
+    <path class="hilf" d="M362 1250v82M937 1250v30M1225 1250v30M1800 1250v82M649 1250v30M1512 1250v30M352 115h-92M352 1238h-92M1810 766h92M1810 1238h92"></path>
+    <path d="M362 1268H649" marker-start="url(#strich-s)" marker-end="url(#strich-s)"></path>
+    <path d="M649 1268H937" marker-end="url(#strich-s)"></path>
+    <path d="M937 1268H1225" marker-end="url(#strich-s)"></path>
+    <path d="M1225 1268H1512" marker-end="url(#strich-s)"></path>
+    <path d="M1512 1268H1800" marker-end="url(#strich-s)"></path>
+    <path d="M362 1320H1800" marker-start="url(#strich-s)" marker-end="url(#strich-s)"></path>
+    <path d="M276 1238V115" marker-start="url(#strich-s)" marker-end="url(#strich-s)"></path>
+    <path d="M1886 1238V766" marker-start="url(#strich-s)" marker-end="url(#strich-s)"></path>
+    <g text-anchor="middle">
+      <g class="klein">
+        <text x="505" y="1257">640</text><text x="793" y="1257">640</text><text x="1081" y="1257">640</text><text x="1368" y="1257">640</text><text x="1656" y="1257">640</text>
+      </g>
+      <text x="1081" y="1308">3200</text>
+      <text transform="translate(264 676) rotate(-90)">2500</text>
+      <text transform="translate(1874 1002) rotate(-90)">1050</text>
+    </g>
+  </svg>
+  <div class="holz">
+    <Moebelbild
+      name="schrank"
+      alt="Einbauschrank aus Eiche unter einer Dachschräge: vier Türen, zwei Schubladen und ein offenes Regalfach mit Büchern"
+      {sizes}
+    />
+  </div>
+  <div class="linie" aria-hidden="true"><span>A</span><span>A</span></div>
+  <input
+    type="range"
+    min="0"
+    max="100"
+    value="50"
+    aria-label="Schnittlinie verschieben: links Zeichnung, rechts fertiger Schrank"
+    hidden
+  />
+</div>
+
+<script>
+  // Die Position der Linie steht in der CSS-Variable --schnitt. Das Skript schreibt nur
+  // diese eine Zahl, alles andere (Zuschnitt, Linie) macht CSS.
+  for (const bild of document.querySelectorAll<HTMLElement>('[data-schnittbild]')) {
+    const regler = bild.querySelector('input');
+    if (!regler) continue;
+    regler.hidden = false;
+    const setzen = (wert: number) => {
+      regler.value = String(wert);
+      regler.setAttribute('aria-valuetext', `${Math.round(wert)} Prozent Zeichnung`);
+      bild.style.setProperty('--schnitt', `${wert}%`);
+    };
+    setzen(50);
+
+    let angefasst = false;
+    regler.addEventListener('input', () => {
+      angefasst = true;
+      setzen(Number(regler.value));
+    });
+    regler.addEventListener('pointerdown', () => (angefasst = true));
+
+    // Einmal, wenn das Bild ins Blickfeld kommt: Aus der Zeichnung wird der Schrank.
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+    new IntersectionObserver(
+      (eintraege, beobachter) => {
+        if (!eintraege[0].isIntersecting) return;
+        beobachter.disconnect();
+        const start = performance.now();
+        const bildlauf = (jetzt: number) => {
+          if (angefasst) return;
+          const t = Math.min((jetzt - start) / 1900, 1);
+          const weich = 1 - (1 - t) ** 3;
+          setzen(96 - 52 * weich);
+          if (t < 1) requestAnimationFrame(bildlauf);
+        };
+        requestAnimationFrame(bildlauf);
+      },
+      { threshold: 0.45 },
+    ).observe(bild);
+  }
+</script>
+
+<style>
+  .schnittbild {
+    --schnitt: 50%;
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 2000 / 1380;
+  }
+  .schnittbild :global(img),
+  .masse,
+  .holz {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .holz {
+    clip-path: inset(0 0 0 var(--schnitt));
+  }
+  .masse path {
+    fill: none;
+    stroke: var(--rotstift);
+    stroke-width: 2.5;
+  }
+  .masse .hilf {
+    stroke-width: 1.5;
+  }
+  text {
+    fill: var(--rotstift);
+    font-family: var(--schrift-titel);
+    font-size: 38px;
+  }
+  .klein {
+    font-size: 30px;
+  }
+  .klein text {
+    font-size: inherit;
+  }
+  .linie {
+    position: absolute;
+    inset: 0 auto 0 var(--schnitt);
+    width: 0;
+    border-left: 2px dashed var(--rotstift);
+    pointer-events: none;
+  }
+  .linie span {
+    position: absolute;
+    left: -1px;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    transform: translateX(-50%);
+    background: var(--rotstift);
+    color: #fff;
+    font-family: var(--schrift-titel);
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+  .linie span:first-child {
+    top: 0;
+  }
+  .linie span:last-child {
+    bottom: 0;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    /* Auf dem Handy bleibt senkrechtes Wischen zum Scrollen frei. */
+    touch-action: pan-y;
+  }
+  .schnittbild:has(input:focus-visible) {
+    outline: 3px solid var(--rotstift);
+    outline-offset: 3px;
+  }
+  @media (max-width: 48rem) {
+    text {
+      font-size: 60px;
+    }
+    /* Fünfmal "640" wäre auf dem Handy unlesbar klein, die Gesamtmaße genügen. */
+    .klein {
+      display: none;
+    }
+    .linie span {
+      width: 1.9rem;
+      height: 1.9rem;
+      font-size: 1.1rem;
+    }
+  }
+</style>

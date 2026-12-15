@@ -1,31 +1,36 @@
 /*
-  Globale Styles. Bewusst ohne externe Schriftarten (z. B. Google Fonts):
-  Jede externe Anfrage überträgt die IP-Adresse des Besuchers an Dritte,
-  was nach DSGVO problematisch ist. Wir nutzen deshalb Systemschriften.
+  Globale Styles: Die Website sieht aus wie ein Zeichnungsblatt aus der Werkstatt.
+  Papier und Tusche sind kühl, Farbe kommt nur vom echten Holz und vom Rotstift
+  (Maße, Schnittlinien, Verweise). Ecken sind eckig, Linien sind dünn.
+
+  Schriften liegen auf unserem eigenen Server (npm-Paket @fontsource) und kommen
+  nicht von Google Fonts: Jede externe Anfrage würde die IP-Adresse des Besuchers
+  an Dritte übertragen. Gidole ist eine freie DIN-Schrift, also die Schriftart,
+  mit der technische Zeichnungen in Deutschland beschriftet werden.
 */
+@import '@fontsource/gidole/latin-400.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-600.css';
 
 :root {
-  --color-bg: #faf7f2;
-  --color-surface: #ffffff;
-  --color-text: #2b2118;
-  --color-text-muted: #5e5146;
-  --color-border: #e6ddd1;
-  --color-primary: #8a5a2b;
-  --color-primary-hover: #6f4620;
-  --color-on-primary: #ffffff;
-  --color-accent-soft: #f1e6d6;
-  --color-dark: #2b2118;
-  --color-on-dark: #f5efe6;
+  --papier: #eef1f0;
+  --blatt: #fbfcfc;
+  --tusche: #14202b;
+  --tusche-2: #45535f;
+  --linie: #b9c3c6;
+  --rotstift: #b3201b;
+  --auf-dunkel: #eef1f0;
+  --auf-dunkel-2: #b7c3ca;
+  --eiche: #d9b98c;
 
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* Elegante Serifenschriften, die auf Mac/Windows schon installiert sind. */
-  --font-heading: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --schrift-titel: 'Gidole', 'DIN Alternate', 'Bahnschrift', 'Segoe UI', sans-serif;
+  --schrift-text: 'Barlow', 'Segoe UI', system-ui, sans-serif;
 
-  --radius: 0.5rem;
-  --radius-lg: 1rem;
-  --shadow: 0 1px 2px rgb(43 33 24 / 0.06), 0 8px 24px rgb(43 33 24 / 0.06);
-  --shadow-hover: 0 2px 4px rgb(43 33 24 / 0.08), 0 16px 36px rgb(43 33 24 / 0.1);
-  --max-width: 72rem;
+  --rand: clamp(1rem, 4.5vw, 5rem);
+  --breite: 92rem;
+  --abstand: clamp(4rem, 9vw, 8.5rem);
+  /* Höhe der Schwalbenschwänze an den Abschnittskanten */
+  --zinken: clamp(1.1rem, 2.2vw, 1.9rem);
 }
 
 *,
@@ -36,161 +41,255 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 1.5rem;
 }
 
 body {
   margin: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-body);
-  font-size: 1.0625rem;
+  background: var(--papier);
+  color: var(--tusche);
+  font-family: var(--schrift-text);
+  font-size: 1.125rem;
   line-height: 1.6;
+  overflow-wrap: break-word;
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-heading);
-  line-height: 1.2;
-  margin: 0 0 0.75rem;
+  margin: 0;
+  font-family: var(--schrift-titel);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 h1 {
-  font-size: clamp(2.2rem, 5.5vw, 3.6rem);
-  letter-spacing: -0.01em;
+  font-size: clamp(2.9rem, 7.2vw, 7.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
 }
 
 h2 {
-  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  font-size: clamp(2.1rem, 4.4vw, 4.25rem);
 }
 
 h3 {
-  font-size: 1.25rem;
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
 }
 
 p {
   margin: 0 0 1rem;
+  text-wrap: pretty;
 }
 
 a {
-  color: var(--color-primary);
+  color: inherit;
+  text-decoration-color: var(--rotstift);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+
+a:hover {
+  color: var(--rotstift);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
 }
 
 img {
-  max-width: 100%;
   height: auto;
+}
+
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
 }
 
 .container {
   width: 100%;
-  max-width: var(--max-width);
+  max-width: calc(var(--breite) + 2 * var(--rand));
   margin-inline: auto;
-  padding-inline: 1rem;
+  padding-inline: var(--rand);
 }
 
-.section {
-  padding-block: clamp(3rem, 7vw, 5.5rem);
+.abschnitt {
+  padding-block: var(--abstand);
 }
 
-/* Abschnitt mit leicht abgesetztem Hintergrund */
-.section-alt {
-  background: var(--color-surface);
-  border-block: 1px solid var(--color-border);
-}
-
-.section-head {
-  max-width: 42rem;
-  margin-bottom: 2.25rem;
-}
-
-/* Kleine Überschrift über der eigentlichen Überschrift */
-.eyebrow {
-  margin-bottom: 0.6rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-primary);
+.weiss {
+  background: var(--blatt);
 }
 
 .lead {
-  font-size: 1.2rem;
-  color: var(--color-text-muted);
-  max-width: 40rem;
+  max-width: 36rem;
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+  line-height: 1.5;
 }
 
+/* Kleine Angaben unter Bildern: Maße, Holz, Hinweis "Beispiel" */
+.legende {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--tusche-2);
+}
+
+.aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+}
+
+/* Knopf: eckig wie ein gesägtes Brett, beim Überfahren wechselt er zum Rotstift */
 .button {
   display: inline-block;
-  padding: 0.75rem 1.4rem;
-  border-radius: var(--radius);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-weight: 600;
+  padding: 0.85rem 1.5rem 0.8rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--tusche);
+  color: var(--blatt);
+  font-family: var(--schrift-titel);
+  font-size: 1.25rem;
+  line-height: 1.2;
   text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
 }
 
 .button:hover {
-  background: var(--color-primary-hover);
+  background: var(--rotstift);
+  color: #fff;
 }
 
-/* Zweitrangiger Button: nur Rahmen */
-.button-ghost {
+.button:disabled {
   background: transparent;
-  color: var(--color-text);
-  box-shadow: inset 0 0 0 2px var(--color-border);
+  color: var(--tusche-2);
+  outline: 1.5px dashed var(--tusche-2);
+  outline-offset: -1.5px;
+  cursor: not-allowed;
 }
 
-.button-ghost:hover {
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 2px var(--color-primary);
+/*
+  Schwalbenschwanz-Kante: verbindet zwei Abschnitte wie zwei Bretter.
+  Die Maske ist ein einzelner Schwalbenschwanz (Neigung 1:6), der sich nach rechts
+  wiederholt. Er steht oben auf dem Abschnitt und greift in den vorigen hinein.
+*/
+.verzinkt {
+  position: relative;
 }
 
-.button,
-.card {
-  transition: background-color 0.15s, box-shadow 0.15s, transform 0.15s;
-}
-
-/* Wer in den Systemeinstellungen "Bewegung reduzieren" wählt, bekommt keine Animationen. */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-  }
-}
-
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 1.25rem;
-}
-
-.card {
-  padding: 1.5rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-}
-
-.card p:last-child {
-  margin-bottom: 0;
+.verzinkt::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: var(--zinken);
+  background: inherit;
+  --maske: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30'%3E%3Cpath d='M25 30 20 0H100L95 30Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--maske) center / auto 100% repeat-x;
+  mask: var(--maske) center / auto 100% repeat-x;
 }
 
 /* Sichtbarer Fokus für Tastatur-Nutzer (Barrierefreiheit) */
 :focus-visible {
-  outline: 3px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: 3px solid var(--rotstift);
+  outline-offset: 3px;
+}
+
+.dunkel {
+  background: var(--tusche);
+  color: var(--auf-dunkel);
+}
+
+.dunkel :focus-visible {
+  outline-color: var(--eiche);
+}
+
+.dunkel a:hover {
+  color: var(--eiche);
 }
 
 /* "Zum Inhalt springen": nur sichtbar, wenn man mit Tab navigiert */
 .skip-link {
   position: absolute;
   left: 1rem;
-  top: -4rem;
-  padding: 0.5rem 1rem;
-  background: var(--color-surface);
+  top: -6rem;
   z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--blatt);
 }
 
 .skip-link:focus {
-  top: 1rem;
+  top: 0.5rem;
+}
+
+/* Wer in den Systemeinstellungen "Bewegung reduzieren" wählt, bekommt keine Animationen. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Formulare (Kontakt und KI-Assistent) */
+label {
+  font-weight: 600;
+}
+
+input[type='text'],
+input[type='email'],
+input[type='tel'],
+textarea {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1.5px solid var(--tusche);
+  border-radius: 0;
+  background: #fff;
+  color: var(--tusche);
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+::placeholder {
+  color: var(--tusche-2);
+  opacity: 1;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--rotstift) !important;
+  box-shadow: inset 4px 0 0 var(--rotstift);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--rotstift);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.notice {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.15rem;
+  border: 1.5px solid var(--tusche);
+  background: #fff;
+}
+
+.notice-error {
+  border-color: var(--rotstift);
+  color: var(--rotstift);
+  font-weight: 600;
 }

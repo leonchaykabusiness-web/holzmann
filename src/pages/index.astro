@@ -1,291 +1,342 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Icon from '../components/Icon.astro';
-import HeroIllustration from '../components/HeroIllustration.astro';
-import ProjectArt from '../components/ProjectArt.astro';
-import { site, services, processSteps, projects } from '../data/site';
+import Holzverbindung from '../components/Holzverbindung.astro';
+import Schnittbild from '../components/Schnittbild.astro';
+import Moebelbild from '../components/Moebelbild.astro';
+import Foto from '../components/Foto.astro';
+import Ablauf from '../components/Ablauf.astro';
+import Abschluss from '../components/Abschluss.astro';
+import { site, services, projects } from '../data/site';
 
-const trust = [
-  { icon: 'check', text: 'Meisterbetrieb seit 1987' },
-  { icon: 'tree', text: 'Holz aus Brandenburg' },
-  { icon: 'ruler', text: 'Aufmaß vor Ort' },
-] as const;
+const [schrank, tisch, tuer] = projects;
 ---
 
 <BaseLayout
   title={site.name}
   description="Tischlerei Holzmann in Berlin-Kreuzberg: Möbel nach Maß, Innenausbau und Reparaturen aus Meisterhand."
 >
-  <section class="hero">
-    <div class="container hero-grid">
-      <div class="hero-text">
-        <p class="eyebrow">Tischlerei in Berlin-Kreuzberg</p>
-        <h1>Möbel, die zu Ihnen passen.</h1>
-        <p class="lead">
-          Wir planen und bauen Möbel nach Maß, übernehmen den Innenausbau und
-          reparieren, was Ihnen lieb ist – handwerklich sauber und mit Holz aus
-          der Region.
-        </p>
-        <div class="actions">
-          <a class="button" href="/kontakt">Projekt anfragen</a>
-          <a class="button button-ghost" href="/leistungen">Unsere Leistungen</a>
-        </div>
-        <ul class="trust">
+  <section class="titel">
+    <div class="container text">
+      <h1>Möbel, die zu Ihnen passen.</h1>
+      <p class="lead">
+        Wir planen und bauen Möbel nach Maß, übernehmen den Innenausbau und reparieren, was Ihnen
+        lieb ist. Die Werkstatt liegt in Berlin-Kreuzberg.
+      </p>
+      <div class="aktionen">
+        <a class="button" href="/kontakt">Projekt anfragen</a>
+        <a href="/leistungen">Alle Leistungen</a>
+      </div>
+    </div>
+    <div class="bild"><Holzverbindung /></div>
+    {/* Schriftfeld wie unten rechts auf jeder Werkstattzeichnung */}
+    <dl class="schriftfeld">
+      <div><dt>Verbindung</dt><dd>Schwalbenschwanz, offen</dd></div>
+      <div><dt>Holz</dt><dd>Eiche und Nussbaum</dd></div>
+      <div><dt>Betrieb</dt><dd>Meisterbetrieb seit 1987</dd></div>
+      <div><dt>Aufmaß</dt><dd>bei Ihnen vor Ort</dd></div>
+    </dl>
+  </section>
+
+  <section class="abschnitt weiss leistungen">
+    <div class="container raster">
+      <div class="liste">
+        <h2>Vom einzelnen Regal bis zum ganzen Innenausbau</h2>
+        <ul>
           {
-            trust.map((item) => (
+            services.map((service) => (
               <li>
-                <Icon name={item.icon} size={20} />
-                {item.text}
+                <a href={`/leistungen#${service.id}`}>
+                  <h3>{service.title}</h3>
+                  <p>{service.text}</p>
+                </a>
               </li>
             ))
           }
         </ul>
       </div>
-      <HeroIllustration />
+      <figure>
+        <Foto name="fraese" sizes="(min-width: 60rem) 36vw, 100vw" />
+        <figcaption class="legende">Beispielfoto aus einer Holzwerkstatt</figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="section section-alt">
+  <section class="entwurf">
+    <div class="container kopf">
+      <h2>Erst der Strich, dann das Holz.</h2>
+      <p class="lead">
+        Vor dem ersten Schnitt sehen Sie Ihr Möbel als Zeichnung mit allen Maßen. Verschieben Sie
+        die rote Linie: links der Plan, rechts der fertige Schrank.
+      </p>
+    </div>
+    <figure>
+      <Schnittbild />
+      <figcaption class="legende container">
+        <strong>{schrank.title}</strong>, {schrank.wood}, {schrank.masse} mm. Erfundener
+        Beispielentwurf, am Rechner visualisiert, kein Foto.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="abschnitt weiss beispiele">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Leistungen</p>
-        <h2>Vom einzelnen Regal bis zum ganzen Innenausbau</h2>
-      </div>
-      <div class="service-grid">
+      <h2>Zwei weitere Beispiele vom Zeichentisch</h2>
+      <div class="paar">
         {
-          services.map((service) => (
-            <a class="card service" href="/leistungen">
-              <span class="service-icon">
-                <Icon name={service.icon} />
-              </span>
-              <h3>{service.title}</h3>
-              <p>{service.text}</p>
-            </a>
+          [
+            { p: tisch, name: 'tisch', sizes: '(min-width: 60rem) 60vw, 100vw', alt: 'Langer Esstisch und Bank aus Nussbaum in einem hellen Raum, Sonnenlicht fällt durch ein Sprossenfenster' },
+            { p: tuer, name: 'tuer', sizes: '(min-width: 60rem) 32vw, 100vw', alt: 'Weiß lackierte zweiflügelige Altbautür mit Kassetten, ein Flügel steht offen' },
+          ].map(({ p, name, sizes, alt }) => (
+            <figure class={name}>
+              <Moebelbild name={name as 'tisch' | 'tuer'} alt={alt} sizes={sizes} />
+              <figcaption>
+                <Moebelbild name={name as 'tisch' | 'tuer'} strich alt="" sizes="12rem" class="skizze" />
+                <div>
+                  <h3>{p.title}</h3>
+                  <p class="legende">
+                    {p.wood}
+                    <br />
+                    {p.masse} mm
+                    <br />
+                    Beispielentwurf für {p.place}
+                  </p>
+                </div>
+              </figcaption>
+            </figure>
           ))
         }
       </div>
+      <p class="legende hinweis">
+        Die drei Entwürfe sind erfunden und am Rechner visualisiert. Es sind keine Kundenaufträge.
+      </p>
     </div>
   </section>
 
-  <section class="section">
+  <section class="abschnitt dunkel verzinkt ablauf">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">Aus der Werkstatt</p>
-        <h2>Ausgewählte Projekte</h2>
-        <p class="muted">Drei Arbeiten aus dem letzten Jahr – jedes Stück ein Einzelstück.</p>
-      </div>
-      <div class="project-grid">
-        {
-          projects.map((project) => (
-            <article class="card project">
-              <ProjectArt art={project.art} label={`Zeichnung: ${project.title}`} />
-              <div class="project-body">
-                <h3>{project.title}</h3>
-                <p class="project-meta">
-                  {project.place} · {project.wood}
-                </p>
-              </div>
-            </article>
-          ))
-        }
-      </div>
+      <h2>In vier Schritten zu Ihrem Möbel</h2>
+      <Ablauf />
     </div>
   </section>
 
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">So arbeiten wir</p>
-        <h2>In vier Schritten zu Ihrem Möbel</h2>
-      </div>
-      <ol class="steps">
-        {
-          processSteps.map((step, index) => (
-            <li>
-              <span class="step-number" aria-hidden="true">{index + 1}</span>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="cta">
-        <div>
-          <h2>Sie haben eine Idee?</h2>
-          <p>Erzählen Sie uns davon – wir melden uns innerhalb von zwei Werktagen.</p>
-        </div>
-        <div class="actions">
-          <a class="button button-light" href="/kontakt">Kontakt aufnehmen</a>
-          <a class="phone" href={`tel:${site.phone.replace(/\s/g, '')}`}>Tel. {site.phone}</a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <Abschluss />
 </BaseLayout>
 
 <style>
-  .hero {
-    padding-block: clamp(2.5rem, 6vw, 5rem);
-    background:
-      radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.55), transparent 45%),
-      var(--color-accent-soft);
+  /* Titel: Text links, die Holzverbindung läuft rechts und unten aus dem Blatt. */
+  .titel {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1.5px solid var(--tusche);
   }
-  .hero-grid {
+  .text {
+    position: relative;
+    z-index: 1;
+    padding-block: clamp(2.25rem, 6vw, 6.5rem) 2rem;
+  }
+  h1 {
+    max-width: 5.4em;
+  }
+  .text .lead {
+    max-width: 27rem;
+    margin-block: 1.75rem;
+  }
+  .bild {
+    width: 130%;
+    margin: -1rem 0 -16% -2%;
+  }
+  .schriftfeld {
+    position: relative;
+    z-index: 1;
     display: grid;
-    gap: 2.5rem;
-    align-items: center;
+    grid-template-columns: 1fr 1fr;
+    background: var(--blatt);
+    border-top: 1.5px solid var(--tusche);
   }
-  @media (min-width: 52rem) {
-    .hero-grid {
-      grid-template-columns: 1.1fr 1fr;
+  .schriftfeld div {
+    padding: 0.7rem 1rem 0.75rem;
+    border-right: 1px solid var(--linie);
+    border-bottom: 1px solid var(--linie);
+  }
+  .schriftfeld dt {
+    font-size: 0.95rem;
+    line-height: 1.3;
+    color: var(--tusche-2);
+  }
+  .schriftfeld dd {
+    font-family: var(--schrift-titel);
+    font-size: 1.2rem;
+    line-height: 1.25;
+  }
+  @media (min-width: 60rem) {
+    .titel {
+      min-height: min(53vw, 54rem);
+    }
+    .text {
+      padding-bottom: 11rem;
+    }
+    .bild {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: min(66vw, 82rem);
+      margin: 0;
+    }
+    .schriftfeld {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      /* genau neben dem Nussbaumbrett: es endet bei 37,25 % der Bildbreite */
+      width: calc(min(66vw, 82rem) * 0.6275);
+      border-left: 1.5px solid var(--tusche);
+      grid-template-columns: 1.15fr 1fr;
+    }
+    .schriftfeld div:nth-child(n + 3) {
+      border-bottom: 0;
     }
   }
-  .hero .lead {
-    margin-bottom: 1.75rem;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1rem;
-  }
-  .trust {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin: 2rem 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 0.95rem;
-    color: var(--color-text-muted);
-  }
-  .trust li {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-  .trust :global(.icon) {
-    color: var(--color-primary);
-  }
 
-  .muted {
-    color: var(--color-text-muted);
-  }
-
-  /* Leistungen */
-  .service-grid {
+  /* Leistungen als Liste, nicht als Karten */
+  .raster {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    gap: 1.25rem;
+    gap: 3rem clamp(2rem, 6vw, 6rem);
   }
-  .service {
-    color: inherit;
+  .leistungen ul {
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+    list-style: none;
+    border-top: 1.5px solid var(--tusche);
+  }
+  .leistungen li a {
+    display: grid;
+    gap: 0.35rem 2rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--linie);
     text-decoration: none;
   }
-  .service:hover {
-    box-shadow: var(--shadow-hover);
-    transform: translateY(-2px);
+  .leistungen li h3 {
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.15s;
   }
-  .service-icon {
-    display: inline-grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    margin-bottom: 1rem;
-    border-radius: 0.75rem;
-    background: var(--color-accent-soft);
-    color: var(--color-primary);
+  .leistungen li a:hover {
+    color: inherit;
   }
-  .service p {
-    color: var(--color-text-muted);
+  .leistungen li a:hover h3 {
+    text-decoration-color: var(--rotstift);
+  }
+  .leistungen li p {
+    margin: 0;
+    color: var(--tusche-2);
+  }
+  .leistungen figure :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 70%;
+  }
+  figcaption.legende {
+    margin-top: 0.75rem;
+  }
+  @media (min-width: 60rem) {
+    .raster {
+      grid-template-columns: 7fr 5fr;
+    }
+    .leistungen li a {
+      grid-template-columns: 5fr 6fr;
+      align-items: baseline;
+    }
+    /* Das Foto läuft bis an den rechten Bildschirmrand. */
+    .leistungen figure {
+      margin-right: calc(-1 * max(var(--rand), (100vw - var(--breite)) / 2));
+      margin-top: calc(-1 * var(--abstand));
+    }
+    .leistungen figure :global(img) {
+      height: calc(100% - 2.4rem);
+      aspect-ratio: auto;
+    }
+    .leistungen figure {
+      display: grid;
+      grid-template-rows: 1fr auto;
+      min-height: 0;
+    }
   }
 
-  /* Projekte */
-  .project-grid {
+  /* Plan und Schrank */
+  .entwurf {
+    padding-block: var(--abstand) 2.5rem;
+    border-top: 1.5px solid var(--tusche);
+  }
+  .entwurf .kopf {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-    gap: 1.5rem;
+    gap: 1.5rem 4rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
   }
-  .project {
-    padding: 0;
-    overflow: hidden;
-  }
-  .project-body {
-    padding: 1.25rem 1.5rem 1.5rem;
-  }
-  .project-body h3 {
-    margin-bottom: 0.35rem;
-  }
-  .project-meta {
+  .entwurf .kopf p {
     margin: 0;
-    font-size: 0.95rem;
-    color: var(--color-text-muted);
   }
-
-  /* Ablauf */
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-    gap: 2rem 1.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .entwurf h2 {
+    font-size: clamp(2.6rem, 6.6vw, 6.75rem);
+    letter-spacing: -0.025em;
   }
-  .step-number {
-    display: inline-grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-bottom: 0.9rem;
-    border-radius: 50%;
-    border: 2px solid var(--color-primary);
-    font-family: var(--font-heading);
-    font-weight: 700;
-    color: var(--color-primary);
+  .entwurf figcaption {
+    margin-top: 1.25rem;
   }
-  .steps p {
-    color: var(--color-text-muted);
-  }
-
-  /* Abschluss-Box mit Holzmaserung aus reinem CSS */
-  .cta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem 2rem;
-    padding: clamp(2rem, 5vw, 3.5rem);
-    border-radius: var(--radius-lg);
-    color: var(--color-on-dark);
-    background:
-      repeating-linear-gradient(
-        172deg,
-        rgb(255 255 255 / 0.035) 0 2px,
-        transparent 2px 14px
-      ),
-      linear-gradient(135deg, #5b3a1e, var(--color-dark));
-  }
-  .cta h2 {
-    color: #fff;
-  }
-  .cta p {
-    margin: 0;
-    opacity: 0.85;
-  }
-  .button-light {
-    background: var(--color-on-dark);
-    color: var(--color-dark);
-  }
-  .button-light:hover {
-    background: #fff;
-  }
-  .phone {
-    color: var(--color-on-dark);
+  .entwurf strong {
     font-weight: 600;
+    color: var(--tusche);
+  }
+  @media (min-width: 60rem) {
+    .entwurf .kopf {
+      grid-template-columns: 8fr 5fr;
+      align-items: end;
+    }
+  }
+
+  /* Tisch groß, Tür klein und tiefer gesetzt */
+  .paar {
+    display: grid;
+    gap: 3rem clamp(1.5rem, 4vw, 4rem);
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+  }
+  .beispiele h2 {
+    max-width: 16em;
+  }
+  .paar figure > :global(img) {
+    width: 100%;
+  }
+  .paar figcaption {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+  .paar .tuer figcaption {
+    grid-template-columns: 4.25rem 1fr;
+  }
+  .paar h3 {
+    margin-bottom: 0.4rem;
+    font-size: 1.5rem;
+  }
+  .hinweis {
+    margin-top: 2.5rem;
+  }
+  @media (min-width: 60rem) {
+    .paar {
+      grid-template-columns: 8fr 4fr;
+      align-items: start;
+    }
+    .paar .tuer {
+      margin-top: -5.5rem;
+    }
+    .beispiele h2 {
+      max-width: 60%;
+    }
+  }
+
+  .ablauf h2 {
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+  .ablauf {
+    padding-bottom: calc(var(--abstand) + var(--zinken));
   }
 </style>

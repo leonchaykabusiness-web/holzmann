@@ -1,0 +1,29 @@
+---
+// Ein Foto aus src/data/bilder.ts. Der Browser bekommt mehrere Größen angeboten
+// (srcset) und lädt nur die passende, auf dem Handy also die kleine.
+import { fotos, type FotoName } from '../data/bilder';
+
+interface Props {
+  name: FotoName;
+  sizes: string;
+  /** Nur für Bilder, die beim Öffnen sofort sichtbar sind. */
+  sofort?: boolean;
+  class?: string;
+}
+
+const { name, sizes, sofort = false, class: klasse } = Astro.props;
+const foto = fotos[name];
+const [breite, hoehe] = foto.verhaeltnis;
+---
+
+<img
+  class:list={[klasse]}
+  src={`/bilder/${name}-${foto.breiten[0]}.webp`}
+  srcset={foto.breiten.map((b) => `/bilder/${name}-${b}.webp ${b}w`).join(', ')}
+  sizes={sizes}
+  width={breite}
+  height={hoehe}
+  alt={foto.alt}
+  loading={sofort ? 'eager' : 'lazy'}
+  decoding="async"
+/>

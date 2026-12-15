@@ -1,0 +1,88 @@
+---
+// Ablauf eines Auftrags, aufgetragen auf einen Maßstab aus Eiche. Die Reihenfolge ist
+// echt (erst messen, dann anbieten), deshalb eine geordnete Liste mit Zahlen.
+import { processSteps } from '../data/site';
+---
+
+<ol class="ablauf">
+  {
+    processSteps.map((schritt) => (
+      <li>
+        <h3>{schritt.title}</h3>
+        <p>{schritt.text}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .ablauf {
+    counter-reset: schritt;
+    display: grid;
+    list-style: none;
+  }
+  li {
+    counter-increment: schritt;
+    position: relative;
+  }
+  p {
+    max-width: 24rem;
+    margin: 0.6rem 0 0;
+    color: var(--auf-dunkel-2);
+  }
+  /* Das Stück Maßstab: Holzscan, darüber Teilstriche als Verlauf (jeder fünfte länger) */
+  li::before {
+    content: counter(schritt);
+    position: absolute;
+    background-color: var(--eiche);
+    color: var(--tusche);
+    font-family: var(--schrift-titel);
+    line-height: 1;
+  }
+
+  @media (max-width: 59.99rem) {
+    li {
+      min-height: 9.5rem;
+      padding: 0.35rem 0 2rem 5.25rem;
+    }
+    li::before {
+      inset: 0 auto 0 0;
+      width: 3.75rem;
+      padding: 0.6rem 0 0 0.6rem;
+      font-size: 2rem;
+      background-image:
+        linear-gradient(var(--tusche), var(--tusche)),
+        repeating-linear-gradient(var(--tusche) 0 1.5px, transparent 1.5px 10%),
+        url('/bilder/eiche-1600.webp');
+      background-position: 0 0, 100% 0, 0 0;
+      background-size: 100% 2px, 0.7rem 100%, 700px;
+      background-repeat: no-repeat, repeat-y, repeat;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    .ablauf {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    li {
+      padding: 10.5rem 2rem 0 0;
+    }
+    li::before {
+      inset: 0 0 auto 0;
+      height: 8rem;
+      padding: 1.6rem 0 0 1rem;
+      font-size: 5.5rem;
+      background-image:
+        linear-gradient(var(--tusche), var(--tusche)),
+        repeating-linear-gradient(90deg, var(--tusche) 0 1.5px, transparent 1.5px 10%),
+        repeating-linear-gradient(90deg, var(--tusche) 0 1.5px, transparent 1.5px 2%),
+        url('/bilder/eiche-1600.webp');
+      background-position: 0 0, 0 0, 0 0, 0 0;
+      background-size: 2px 100%, 100% 1.4rem, 100% 0.8rem, 1100px;
+      background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+    }
+    li:nth-child(even)::before {
+      background-position: 0 0, 0 0, 0 0, -340px -420px;
+    }
+  }
+</style>

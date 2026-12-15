@@ -1,6 +1,7 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
 import { site } from '../data/site';
+import { fotos, holzscans, holzscanUrheber } from '../data/bilder';
 ---
 
 <LegalLayout
@@ -39,4 +40,32 @@ import { site } from '../data/site';
     Angaben zum Betrieb oben sind erfunden; unter den genannten Kontaktdaten
     ist niemand erreichbar.
   </p>
+
+  <h2>Bildnachweis</h2>
+  <p>
+    Die Werkstattfotos sind Beispielfotos aus Wikimedia Commons und zeigen nicht den erfundenen
+    Betrieb. Sie wurden verkleinert, in das Format WebP umgewandelt und auf der Seite teilweise
+    beschnitten.
+  </p>
+  <ul>
+    {
+      Object.values(fotos).map((foto) => (
+        <li>
+          <a href={foto.quelle}>{foto.alt}</a>: {foto.urheber}, <a href={foto.lizenz.url}>{foto.lizenz.name}</a>
+        </li>
+      ))
+    }
+  </ul>
+  <p>
+    Die Holzverbindung auf der Startseite, der Schrank, der Tisch und die Tür sind keine Fotos,
+    sondern am Rechner berechnete Bilder für dieses Projekt. Ihre Holzoberflächen stammen aus
+    gescannten Furnieren von {holzscanUrheber},
+    <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de">CC0</a>:
+  </p>
+  <ul>
+    {holzscans.map((scan) => <li><a href={scan.quelle}>{scan.name}</a></li>)}
+  </ul>
+
+  <h2>Schriften</h2>
+  <p>Gidole und Barlow, beide unter der SIL Open Font License, geladen vom eigenen Server.</p>
 </LegalLayout>

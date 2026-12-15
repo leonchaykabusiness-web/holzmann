@@ -119,41 +119,40 @@ const fieldIds = (field: keyof ContactErrors) => ({
   title="Kontakt"
   description="So erreichen Sie die Tischlerei Holzmann in Berlin-Kreuzberg: Adresse, Telefon, E-Mail und Öffnungszeiten."
 >
-  <section class="section">
-    <div class="container">
-      <p class="eyebrow">Kontakt</p>
+  <div class="container seite">
+    <div class="info">
       <h1>Wir freuen uns auf Ihr Projekt</h1>
       <p class="lead">
-        Rufen Sie an, schreiben Sie uns oder kommen Sie in der Werkstatt
-        vorbei. Für ein Aufmaß vereinbaren wir gern einen Termin bei Ihnen.
+        Rufen Sie an, schreiben Sie uns oder kommen Sie in der Werkstatt vorbei. Für ein Aufmaß
+        vereinbaren wir gern einen Termin bei Ihnen.
       </p>
+      <dl>
+        <div>
+          <dt>Telefon</dt>
+          <dd class="gross"><a href={site.phoneLink}>{site.phone}</a></dd>
+        </div>
+        <div>
+          <dt>E-Mail</dt>
+          <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+        </div>
+        <div>
+          <dt>Werkstatt</dt>
+          <dd>
+            <address>
+              {site.address.street}<br />
+              {site.address.city}
+            </address>
+          </dd>
+        </div>
+        <div>
+          <dt>Geöffnet</dt>
+          <dd>{site.openingHours.map((line) => <span class="zeile">{line}</span>)}</dd>
+        </div>
+      </dl>
+    </div>
 
-      <div class="card-grid">
-        <div class="card">
-          <h2 class="card-title">Werkstatt</h2>
-          <address>
-            {site.name}<br />
-            {site.address.street}<br />
-            {site.address.city}
-          </address>
-        </div>
-        <div class="card">
-          <h2 class="card-title">Telefon & E-Mail</h2>
-          <p>
-            Tel. {site.phone}<br />
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-          </p>
-        </div>
-        <div class="card">
-          <h2 class="card-title">Öffnungszeiten</h2>
-          <ul class="plain-list">
-            {site.openingHours.map((line) => <li>{line}</li>)}
-          </ul>
-        </div>
-      </div>
-
-      <div class="card form-card" id="formular">
-        <h2 class="card-title">Anfrage senden</h2>
+    <div class="formular verzinkt" id="formular">
+        <h2>Anfrage senden</h2>
 
         {
           sent ? (
@@ -298,113 +297,121 @@ const fieldIds = (field: keyof ContactErrors) => ({
             </form>
           )
         }
-      </div>
     </div>
-  </section>
+  </div>
 </BaseLayout>
 
 <style>
-  .lead {
-    margin-bottom: 2rem;
+  .seite {
+    display: grid;
+    gap: clamp(3.5rem, 6vw, 6rem);
+    padding-block: clamp(2.5rem, 6vw, 6rem) clamp(4rem, 8vw, 8rem);
   }
-  .card-title {
-    font-size: 1.25rem;
+  h1 {
+    font-size: clamp(2.7rem, 5.6vw, 5.75rem);
+  }
+  .lead {
+    margin-block: 1.75rem 2.5rem;
+  }
+  dl {
+    border-top: 1.5px solid var(--tusche);
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--linie);
+  }
+  dt {
+    color: var(--tusche-2);
+  }
+  dd {
+    min-width: 0;
+  }
+  .gross {
+    font-family: var(--schrift-titel);
+    font-size: clamp(1.7rem, 2.8vw, 2.5rem);
+    line-height: 1.1;
   }
   address {
     font-style: normal;
   }
-  .plain-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .zeile {
+    display: block;
   }
-  .form-card {
-    margin-top: 1.25rem;
-    max-width: 46rem;
+
+  /* Das Formular ist ein weißes Blatt, das oben in das Papier verzinkt ist. */
+  .formular {
+    align-self: start;
+    padding: clamp(1.5rem, 3.5vw, 3.25rem);
+    background: var(--blatt);
+    border-bottom: 1.5px solid var(--tusche);
   }
+  .formular h2 {
+    margin-bottom: 1.75rem;
+    font-size: clamp(2rem, 3.2vw, 3rem);
+  }
+  @media (max-width: 59.99rem) {
+    .formular {
+      margin-inline: calc(-1 * var(--rand));
+      padding-inline: var(--rand);
+    }
+  }
+  @media (min-width: 60rem) {
+    .seite {
+      grid-template-columns: 1fr 1fr;
+    }
+    .formular {
+      margin-top: var(--zinken);
+    }
+  }
+
   .field {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    margin-bottom: 1.1rem;
+    margin-bottom: 1.35rem;
   }
   .field-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    gap: 0 1rem;
-  }
-  label {
-    font-weight: 600;
-  }
-  input[type='text'],
-  input[type='email'],
-  input[type='tel'],
-  textarea {
-    width: 100%;
-    padding: 0.65rem 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font: inherit;
-  }
-  textarea {
-    resize: vertical;
-  }
-  [aria-invalid='true'] {
-    border-color: #b3261e;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0 1.25rem;
   }
   .checkbox-field {
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: start;
-    gap: 0.35rem 0.6rem;
+    gap: 0.35rem 0.75rem;
   }
   .checkbox-field input {
-    width: 1.15rem;
-    height: 1.15rem;
-    margin-top: 0.2rem;
-    accent-color: var(--color-primary);
+    width: 1.4rem;
+    height: 1.4rem;
+    margin: 0.15rem 0 0;
+    accent-color: var(--tusche);
   }
   .checkbox-field label {
     font-weight: 400;
-    font-size: 0.95rem;
+    font-size: 1rem;
+    line-height: 1.5;
   }
   .checkbox-field .field-error {
     grid-column: 2;
   }
-  .field-error {
-    margin: 0;
-    color: #b3261e;
-    font-size: 0.9rem;
-  }
-  .notice {
-    padding: 0.85rem 1rem;
-    border-radius: var(--radius);
-  }
-  .notice-error {
-    background: #fbe9e7;
-    color: #8c1d18;
-  }
-  .notice-info {
-    margin: 0;
-    background: var(--color-accent-soft);
-  }
+  .notice-info,
   .notice-success {
     margin: 0;
-    background: #e8f3ea;
-    color: #1d5b2b;
   }
-  button {
-    border: 0;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
+  .notice-success {
+    font-family: var(--schrift-titel);
+    font-size: 1.5rem;
+    line-height: 1.35;
   }
   .hint {
-    margin: 0.75rem 0 0;
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
+    margin: 1rem 0 0;
+    font-size: 1rem;
+    color: var(--tusche-2);
   }
   /* Nicht mit display:none verstecken: Manche Bots erkennen das und lassen
      das Feld dann leer. Stattdessen aus dem sichtbaren Bereich schieben. */

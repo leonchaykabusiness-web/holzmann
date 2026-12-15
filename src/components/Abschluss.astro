@@ -1,0 +1,57 @@
+---
+// Letzter Abschnitt vor der Fußzeile: ein Eichenbrett, das mit Schwalbenschwänzen in den
+// Abschnitt darüber greift.
+import { site } from '../data/site';
+
+interface Props {
+  titel?: string;
+}
+
+const { titel = 'Sie haben eine Idee?' } = Astro.props;
+---
+
+<section class="abschluss verzinkt">
+  <div class="container">
+    <h2>{titel}</h2>
+    <div>
+      <p class="lead">Erzählen Sie uns davon. Wir melden uns innerhalb von zwei Werktagen.</p>
+      <div class="aktionen">
+        <a class="button" href="/kontakt">Projekt anfragen</a>
+        <a class="telefon" href={site.phoneLink}>{site.phone}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .abschluss {
+    padding-block: clamp(3.5rem, 8vw, 7.5rem);
+    background: var(--eiche) url('/bilder/eiche-1600.webp') center / 1600px;
+  }
+  .container {
+    display: grid;
+    gap: 2rem 4rem;
+    align-items: end;
+  }
+  h2 {
+    font-size: clamp(2.6rem, 7vw, 7rem);
+    letter-spacing: -0.025em;
+  }
+  .lead {
+    margin-bottom: 1.75rem;
+  }
+  .telefon {
+    font-family: var(--schrift-titel);
+    font-size: 1.5rem;
+    text-decoration-color: var(--tusche);
+  }
+  .telefon:hover {
+    color: inherit;
+    text-decoration-thickness: 4px;
+  }
+  @media (min-width: 60rem) {
+    .container {
+      grid-template-columns: 7fr 5fr;
+    }
+  }
+</style>

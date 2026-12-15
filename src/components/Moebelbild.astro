@@ -1,0 +1,31 @@
+---
+// Berechnetes Bild eines Beispielmöbels oder die passende Strichzeichnung.
+// Beide stammen aus demselben 3D-Modell und liegen deshalb genau übereinander.
+interface Props {
+  name: 'schrank' | 'tisch' | 'tuer';
+  alt: string;
+  sizes: string;
+  strich?: boolean;
+  class?: string;
+}
+
+const { name, alt, sizes, strich = false, class: klasse } = Astro.props;
+const groessen = {
+  schrank: { breiten: [900, 2000], breite: 2000, hoehe: 1380 },
+  tisch: { breiten: [900, 1800], breite: 1800, hoehe: 1242 },
+  tuer: { breiten: [700, 1300], breite: 1300, hoehe: 1625 },
+}[name];
+const datei = strich ? `${name}-strich` : name;
+---
+
+<img
+  class:list={[klasse]}
+  src={`/bilder/${datei}-${groessen.breiten[0]}.webp`}
+  srcset={groessen.breiten.map((b) => `/bilder/${datei}-${b}.webp ${b}w`).join(', ')}
+  sizes={sizes}
+  width={groessen.breite}
+  height={groessen.hoehe}
+  alt={alt}
+  loading="lazy"
+  decoding="async"
+/>

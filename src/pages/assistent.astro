@@ -96,27 +96,36 @@ if (Astro.request.method === 'POST') {
   title="KI-Assistent"
   description="Stellen Sie dem KI-Assistenten der Tischlerei Holzmann Ihre Fragen zu Möbeln nach Maß, Innenausbau und Reparaturen."
 >
-  <section class="page-hero">
-    <div class="container narrow">
-      <p class="eyebrow">KI-Assistent</p>
-      <h1>Fragen Sie uns – rund um die Uhr</h1>
+  <div class="container seite">
+    <div class="info">
+      <h1>Fragen Sie uns, rund um die Uhr</h1>
       <p class="lead">
-        Unser digitaler Assistent beantwortet allgemeine Fragen zu unseren
-        Leistungen. Für ein Angebot sprechen Sie bitte mit uns persönlich.
+        Unser digitaler Assistent beantwortet allgemeine Fragen zu unseren Leistungen. Für ein
+        Angebot sprechen Sie bitte mit uns persönlich.
       </p>
+      {
+        !answer && (
+          <div class="examples">
+            <h2>Zum Beispiel</h2>
+            <ul>
+              {examples.map((example) => (
+                <li>{example}</li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
     </div>
-  </section>
 
-  <section class="section">
-    <div class="container narrow">
+    <div class="rechts">
       {
         answer && (
-          <div class="card chat" aria-live="polite">
-            <p class="bubble bubble-user">
+          <div class="chat" aria-live="polite">
+            <p class="frage">
               <span class="who">Ihre Frage</span>
               {question}
             </p>
-            <p class="bubble bubble-bot">
+            <p class="antwort">
               <span class="who">Assistent</span>
               {answer}
             </p>
@@ -124,11 +133,23 @@ if (Astro.request.method === 'POST') {
         )
       }
 
-      <form class="card ask" method="post" action="/assistent#frage">
+      {/* Solange kein API-Schlüssel hinterlegt ist: Was es noch nicht gibt, wird in einer
+          Zeichnung gestrichelt. Genauso sieht das Formular dann aus. */}
+      {
+        !available && !error && (
+          <div class="geplant">
+            <p class="stand">In Arbeit</p>
+            <p>
+              Der Assistent wird gerade eingerichtet und ist bald verfügbar. Bis dahin hilft Ihnen
+              ein Mensch: <a href="/kontakt">Anfrage schreiben</a> oder{' '}
+              <a href={site.phoneLink}>{site.phone}</a> anrufen.
+            </p>
+          </div>
+        )
+      }
+
+      <form class:list={['ask', !available && 'gestrichelt']} method="post" action="/assistent#frage">
         {error && <p class="notice notice-error" role="alert">{error}</p>}
-        {!available && !error && (
-          <p class="notice notice-info">Der Assistent wird gerade eingerichtet und ist bald verfügbar.</p>
-        )}
 
         <label for="frage">{answer ? 'Weitere Frage' : 'Ihre Frage'}</label>
         <textarea
@@ -179,127 +200,137 @@ if (Astro.request.method === 'POST') {
           <a href="/datenschutz">Datenschutzerklärung</a>.
         </p>
       </form>
-
-      {
-        !answer && (
-          <div class="examples">
-            <p class="examples-title">Beispiele</p>
-            <ul>
-              {examples.map((example) => (
-                <li>{example}</li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
     </div>
-  </section>
+  </div>
 </BaseLayout>
 
 <style>
-  .page-hero {
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
-    background: var(--color-accent-soft);
-  }
-  .page-hero .lead {
-    margin-bottom: 0;
-  }
-  .narrow {
-    max-width: 46rem;
-  }
-  .chat {
+  .seite {
     display: grid;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: clamp(2.5rem, 6vw, 6rem);
+    padding-block: clamp(2.5rem, 6vw, 6rem) clamp(4rem, 8vw, 8rem);
   }
-  .bubble {
+  h1 {
+    font-size: clamp(2.7rem, 5.6vw, 5.75rem);
+  }
+  .lead {
+    margin-block: 1.75rem 2.5rem;
+  }
+  .examples h2 {
+    font-size: 1.5rem;
+  }
+  .examples ul {
+    margin-top: 0.9rem;
+    border-top: 1.5px solid var(--tusche);
+    list-style: none;
+  }
+  .examples li {
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--linie);
+  }
+  .rechts {
+    min-width: 0;
+  }
+  @media (min-width: 60rem) {
+    .seite {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .ask {
+    display: grid;
+    gap: 0.9rem;
+    padding: clamp(1.5rem, 3vw, 2.75rem);
+    background: var(--blatt);
+    border: 1.5px solid var(--tusche);
+  }
+  .ask .notice {
     margin: 0;
-    padding: 1rem 1.2rem;
-    border-radius: var(--radius-lg);
+  }
+  .ask label {
+    font-family: var(--schrift-titel);
+    font-weight: 400;
+    font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+    line-height: 1.1;
+  }
+
+  /* Zustand "wird gerade eingerichtet" */
+  .geplant {
+    padding: clamp(1.5rem, 3vw, 2.75rem);
+    background: var(--tusche);
+    color: var(--auf-dunkel);
+  }
+  .geplant p:last-child {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+  .geplant a {
+    text-decoration-color: var(--eiche);
+  }
+  .geplant a:hover {
+    color: var(--eiche);
+  }
+  .geplant :focus-visible {
+    outline-color: var(--eiche);
+  }
+  .stand {
+    margin-bottom: 0.75rem;
+    color: var(--eiche);
+    font-family: var(--schrift-titel);
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    line-height: 1;
+  }
+  .gestrichelt {
+    background: transparent;
+    border-style: dashed;
+    border-top: 0;
+    border-color: var(--tusche-2);
+  }
+  .gestrichelt textarea {
+    border-style: dashed;
+    border-color: var(--tusche-2);
+    background: transparent;
+    resize: none;
+    cursor: not-allowed;
+  }
+
+  .chat {
+    margin-bottom: 2rem;
+  }
+  .chat p {
+    margin: 0;
     white-space: pre-line;
   }
-  .bubble-user {
-    background: var(--color-accent-soft);
-    justify-self: end;
-    max-width: 85%;
+  .frage {
+    padding: 0 0 1.5rem;
   }
-  .bubble-bot {
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
+  .antwort {
+    padding: 1.5rem;
+    background: var(--eiche) url('/bilder/eiche-1600.webp') center / 1400px;
   }
   .who {
     display: block;
-    margin-bottom: 0.3rem;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-primary);
-  }
-  .ask {
-    display: grid;
-    gap: 0.75rem;
-  }
-  label {
+    margin-bottom: 0.25rem;
     font-weight: 600;
-  }
-  textarea {
-    width: 100%;
-    padding: 0.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font: inherit;
-    resize: vertical;
   }
   .form-footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1rem;
-  }
-  button {
-    border: 0;
-    font: inherit;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    gap: 0.75rem 1.25rem;
   }
   .hint,
   .privacy {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
+    font-size: 1rem;
+    color: var(--tusche-2);
   }
   .privacy {
-    margin: 0;
-  }
-  .notice {
-    margin: 0;
-    padding: 0.85rem 1rem;
-    border-radius: var(--radius);
-  }
-  .notice-error {
-    background: #fbe9e7;
-    color: #8c1d18;
+    margin: 0.5rem 0 0;
+    line-height: 1.5;
   }
   .notice-info {
-    background: var(--color-accent-soft);
-  }
-  .examples {
-    margin-top: 1.5rem;
-    color: var(--color-text-muted);
-  }
-  .examples-title {
-    margin-bottom: 0.4rem;
-    font-weight: 600;
-    color: var(--color-text);
-  }
-  .examples ul {
     margin: 0;
-    padding-left: 1.2rem;
   }
 </style>
