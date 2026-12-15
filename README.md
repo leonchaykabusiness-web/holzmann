@@ -96,7 +96,7 @@ Server** jedes Feld noch einmal geprüft.
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| `npm test` | 51 von 51 Tests bestanden |
+| `npm test` | 58 von 58 Tests bestanden |
 | Live: Test-Anfrage über das Formular | Weiterleitung auf „Danke“ (`303`), Resend meldet „Delivered“ |
 | `npm run check` (TypeScript) | 0 Fehler, 0 Warnungen |
 | Live: POST an `/kontakt` mit fremder `Origin` | `403 Forbidden` – CSRF-Schutz greift |
