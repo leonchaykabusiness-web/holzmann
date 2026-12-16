@@ -5,6 +5,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 import '../styles/global.css';
+// Adressen der beiden wichtigsten Schriften (gleiche Dateien wie in global.css)
+import schriftTitel from '@fontsource/gidole/files/gidole-latin-400-normal.woff2?url';
+import schriftText from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -12,7 +15,14 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
+// "Demo" steht auch im Titel: In Suchergebnissen und Vorschauen sieht man den Balken oben
+// auf der Seite nicht, und niemand soll den Betrieb für echt halten.
+const fullTitle =
+  title === site.name ? `${site.name} (Demo-Projekt)` : `${title} | ${site.name} (Demo)`;
+// Eine feste Adresse je Seite, ohne Schrägstrich am Ende und ohne Anhängsel wie "?gesendet=1"
+const basis = Astro.site ?? Astro.url; // `site` fehlt nur in den Tests (Astro-Container)
+const adresse = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), basis);
+const vorschaubild = new URL('/vorschau.jpg', basis);
 ---
 
 <!doctype html>
@@ -26,6 +36,22 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
     <meta name="theme-color" content="#14202b" />
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
+    <link rel="canonical" href={adresse} />
+    {/* Vorschau, wenn jemand den Link in Mail, Chat oder LinkedIn teilt */}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content={`${site.name} (Demo-Projekt)`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={adresse} />
+    <meta property="og:image" content={vorschaubild} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Schwalbenschwanzverbindung aus Eiche und Nussbaum, daneben: Tischlerei Holzmann, Demo-Projekt von Leon Chayka" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {/* Schriften sofort laden und nicht erst, wenn das CSS gelesen ist: Text erscheint früher */}
+    <link rel="preload" href={schriftTitel} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={schriftText} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>

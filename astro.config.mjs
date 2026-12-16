@@ -5,6 +5,9 @@ import securityHeaders from './security-headers.mjs';
 
 // https://astro.build/config
 export default defineConfig({
+  // Feste Adresse der Website: Daraus entstehen die Links für Suchmaschinen (canonical)
+  // und für das Vorschaubild in Mail und Chat (siehe BaseLayout.astro).
+  site: 'https://holzmann.leonchayka.de',
   // Standard: Alle Seiten werden beim Bauen als fertiges HTML erzeugt (schnell, sicher).
   // Nur Seiten mit `export const prerender = false` (z. B. das Kontaktformular)
   // laufen auf dem Server, über den Vercel-Adapter.
@@ -23,6 +26,9 @@ export default defineConfig({
       // Auch kleine Skripte und Schriften als eigene Datei ausliefern. Sonst baut
       // Vite sie direkt ins HTML/CSS ein, und die strenge CSP würde sie blockieren.
       assetsInlineLimit: 0,
+      // Ein gemeinsames Stylesheet statt vier kleiner: weniger Anfragen, bevor der Browser
+      // zeichnen darf, und auf der nächsten Seite liegt es schon im Zwischenspeicher.
+      cssCodeSplit: false,
     },
   },
   // Umgebungsvariablen für den E-Mail-Versand. Astro prüft beim Start, dass

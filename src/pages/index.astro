@@ -13,7 +13,7 @@ const [schrank, tisch, tuer] = projects;
 
 <BaseLayout
   title={site.name}
-  description="Tischlerei Holzmann in Berlin-Kreuzberg: Möbel nach Maß, Innenausbau und Reparaturen aus Meisterhand."
+  description="Demo-Projekt von Leon Chayka: Website für eine erfundene Tischlerei in Berlin-Kreuzberg, mit Möbeln nach Maß, Innenausbau und Reparatur."
 >
   <section class="titel">
     <div class="container text">
@@ -33,7 +33,7 @@ const [schrank, tisch, tuer] = projects;
       <div><dt>Verbindung</dt><dd>Schwalbenschwanz, offen</dd></div>
       <div><dt>Holz</dt><dd>Eiche und Nussbaum</dd></div>
       <div><dt>Betrieb</dt><dd>Meisterbetrieb seit 1987</dd></div>
-      <div><dt>Aufmaß</dt><dd>bei Ihnen vor Ort</dd></div>
+      <div><dt>Bild</dt><dd>berechnet, kein Foto</dd></div>
     </dl>
   </section>
 
@@ -56,7 +56,7 @@ const [schrank, tisch, tuer] = projects;
       </div>
       <figure>
         <Foto name="fraese" sizes="(min-width: 60rem) 36vw, 100vw" />
-        <figcaption class="legende">Beispielfoto aus einer Holzwerkstatt</figcaption>
+        <figcaption class="legende">Beispielfoto, nicht die Werkstatt Holzmann</figcaption>
       </figure>
     </div>
   </section>
@@ -218,15 +218,16 @@ const [schrank, tisch, tuer] = projects;
     text-decoration: none;
   }
   .leistungen li h3 {
-    text-decoration: underline transparent 2px;
+    /* Rote Linie immer zeigen: Auf dem Handy gibt es kein Überfahren mit der Maus,
+       das verraten könnte, dass die Zeile ein Link ist. */
+    text-decoration: underline var(--rotstift) 2px;
     text-underline-offset: 0.2em;
-    transition: text-decoration-color 0.15s;
   }
   .leistungen li a:hover {
     color: inherit;
   }
   .leistungen li a:hover h3 {
-    text-decoration-color: var(--rotstift);
+    color: var(--rotstift);
   }
   .leistungen li p {
     margin: 0;
@@ -255,7 +256,7 @@ const [schrank, tisch, tuer] = projects;
       margin-top: calc(-1 * var(--abstand));
     }
     .leistungen figure :global(img) {
-      height: calc(100% - 2.4rem);
+      height: 100%;
       aspect-ratio: auto;
     }
     .leistungen figure {

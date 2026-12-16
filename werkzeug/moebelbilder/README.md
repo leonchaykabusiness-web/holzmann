@@ -9,7 +9,7 @@ Gehört nicht zur Website, sondern hat ihre Bilder erzeugt. `rt.c` ist der Path-
    Größe, sie werden geladen, aber nicht benutzt.
 2. Übersetzen: `clang -O3 -ffast-math -o rt rt.c`
 3. Rechnen: `./rt schrank 2000 1380 144 schrank.raw4` (Szene, Breite, Höhe, Strahlen pro
-   Pixel, Ausgabe). Mit `-1 1` am Ende entsteht die Strichzeichnung. `zinken0` ist die
+   Pixel, Ausgabe; der Schrank auf der Website hat 225 Strahlen). Mit `-1 1` am Ende entsteht die Strichzeichnung. `zinken0` ist die
    geschlossene Verbindung, `zinken0.07` die um 70 mm geöffnete. Eine Zahl von 0 bis 8
    nach der Ausgabedatei liefert dort eine einzelne Ebene.
 

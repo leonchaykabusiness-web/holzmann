@@ -1,15 +1,39 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
-import { site } from '../data/site';
+import { betreiber, site } from '../data/site';
 import { fotos, holzscans, holzscanUrheber } from '../data/bilder';
 ---
 
 <LegalLayout
   title="Impressum"
-  description="Impressum der Tischlerei Holzmann (fiktives Unternehmen, Portfolio-Projekt)."
+  description="Wer hinter dem Demo-Projekt Tischlerei Holzmann steht: Betreiber, Musterangaben des erfundenen Betriebs und Bildnachweis."
   updated="Dezember 2026"
 >
-  <h2>Angaben zum Betrieb</h2>
+  <h2>Betreiber dieser Website</h2>
+  <p>
+    {betreiber.name} betreibt diese Demo-Website und ist für ihre Inhalte verantwortlich.{' '}
+    {
+      betreiber.email ? (
+        <>
+          E-Mail: <a href={`mailto:${betreiber.email}`}>{betreiber.email}</a>
+        </>
+      ) : (
+        <>
+          Nachrichten über das <a href="/kontakt#formular">Kontaktformular</a> gehen direkt an ihn.
+        </>
+      )
+    }
+  </p>
+  <p>
+    Gestaltung und Programmierung: {betreiber.name}, im Rahmen eines Portfolio-Projekts,
+    entwickelt mit Unterstützung von Claude Code.
+  </p>
+
+  <h2>Muster: Angaben zum Betrieb</h2>
+  <p>
+    So sähe das Impressum eines echten Betriebs aus. Alle Angaben in diesem Abschnitt sind
+    erfunden, unter den genannten Kontaktdaten ist niemand erreichbar.
+  </p>
   <p>
     {site.name}<br />
     Inhaberin: Anna Holzmann, Tischlermeisterin<br />
@@ -17,28 +41,15 @@ import { fotos, holzscans, holzscanUrheber } from '../data/bilder';
     {site.address.city}
   </p>
 
-  <h2>Kontakt</h2>
   <p>
     Telefon: {site.phone}<br />
     E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
   </p>
 
-  <h2>Berufsrechtliche Angaben</h2>
   <p>
     Berufsbezeichnung: Tischlermeisterin (verliehen in Deutschland)<br />
     Eingetragen in die Handwerksrolle der Handwerkskammer Berlin<br />
     Umsatzsteuer-ID: DE000000000 (Platzhalter)
-  </p>
-
-  <h2>Verantwortlich für die Inhalte</h2>
-  <p>Anna Holzmann, Anschrift wie oben.</p>
-
-  <h2>Über dieses Demo-Projekt</h2>
-  <p>
-    Website, Gestaltung und Programmierung: Leon Chayka, im Rahmen eines
-    Portfolio-Projekts, entwickelt mit Unterstützung von Claude Code. Alle
-    Angaben zum Betrieb oben sind erfunden; unter den genannten Kontaktdaten
-    ist niemand erreichbar.
   </p>
 
   <h2>Bildnachweis</h2>
@@ -51,7 +62,7 @@ import { fotos, holzscans, holzscanUrheber } from '../data/bilder';
     {
       Object.values(fotos).map((foto) => (
         <li>
-          <a href={foto.quelle}>{foto.alt}</a>: {foto.urheber}, <a href={foto.lizenz.url}>{foto.lizenz.name}</a>
+          <a href={foto.quelle} lang="en">{foto.titel}</a>: {foto.urheber}, <a href={foto.lizenz.url}>{foto.lizenz.name}</a>
         </li>
       ))
     }

@@ -1,0 +1,75 @@
+---
+// Fehlerseite für Adressen, die es nicht gibt. Vercel zeigt sie automatisch (Status 404).
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Seite nicht gefunden"
+  description="Demo-Projekt Tischlerei Holzmann: Diese Seite gibt es nicht."
+>
+  <div class="container seite">
+    <div>
+      <h1>Hier fehlt ein Teil</h1>
+      <p class="lead">
+        Diese Seite gibt es nicht. Vielleicht ist die Adresse vertippt oder der Link veraltet.
+      </p>
+      <div class="aktionen">
+        <a class="button" href="/">Zur Startseite</a>
+        <a href="/leistungen">Leistungen</a>
+        <a href="/kontakt">Kontakt</a>
+      </div>
+    </div>
+
+    {/* Ein Brett, dem der mittlere Schwalbenschwanz fehlt. Das Maß an der Lücke ist die Fehlernummer. */}
+    <svg viewBox="-2 0 604 402" aria-hidden="true">
+      <path class="brett" d="M0 400V130H60L40 250H180L160 130H440L420 250H560L540 130H600V400Z"></path>
+      <path class="brett" d="M60 130 40 250H180L160 130Z M440 130 420 250H560L540 130Z"></path>
+      <path class="fehlt" d="M250 130 230 250H370L350 130"></path>
+      <path class="mass" d="M230 40V118M370 40V118M230 64H370M221 73 239 55M361 73 379 55"></path>
+      <text x="300" y="50" text-anchor="middle">404</text>
+    </svg>
+  </div>
+</BaseLayout>
+
+<style>
+  .seite {
+    display: grid;
+    gap: 3rem clamp(2rem, 6vw, 6rem);
+    align-items: center;
+    padding-block: clamp(2.5rem, 7vw, 7rem) clamp(4rem, 8vw, 8rem);
+  }
+  .lead {
+    margin-block: 1.75rem 2rem;
+  }
+  svg {
+    width: 100%;
+    max-width: 44rem;
+  }
+  .brett {
+    fill: var(--blatt);
+    stroke: var(--tusche);
+    stroke-width: 2.5;
+  }
+  /* Was es nicht gibt, wird in einer Zeichnung gestrichelt. */
+  .fehlt {
+    fill: var(--papier);
+    stroke: var(--rotstift);
+    stroke-width: 2.5;
+    stroke-dasharray: 10 7;
+  }
+  .mass {
+    fill: none;
+    stroke: var(--rotstift);
+    stroke-width: 2;
+  }
+  text {
+    fill: var(--rotstift);
+    font-family: var(--schrift-titel);
+    font-size: 48px;
+  }
+  @media (min-width: 60rem) {
+    .seite {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

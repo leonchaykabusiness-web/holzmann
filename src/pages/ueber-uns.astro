@@ -4,7 +4,7 @@ import Foto from '../components/Foto.astro';
 import Abschluss from '../components/Abschluss.astro';
 
 const values = [
-  { title: 'Ehrliches Material', text: 'Massivholz aus der Region statt Spanplatte mit Folie.' },
+  { title: 'Ehrliches Material', text: 'Massivholz, am liebsten aus der Region, statt Spanplatte mit Folie.' },
   { title: 'Reparieren statt wegwerfen', text: 'Was sich aufarbeiten lässt, arbeiten wir auf.' },
   { title: 'Feste Zusagen', text: 'Festpreis-Angebote und Termine, auf die Sie sich verlassen können.' },
 ] as const;
@@ -12,7 +12,7 @@ const values = [
 
 <BaseLayout
   title="Über uns"
-  description="Die Tischlerei Holzmann ist ein Familienbetrieb in Berlin-Kreuzberg, seit 1987 mit Werkstatt im Hinterhof."
+  description="Demo-Projekt: Die erfundene Tischlerei Holzmann ist ein Familienbetrieb in Berlin-Kreuzberg, seit 1987 mit Werkstatt im Hinterhof."
 >
   <section class="anfang">
     <div class="text">
@@ -44,15 +44,19 @@ const values = [
     </dl>
   </section>
 
-  <section class="wand">
+  <figure class="wand">
     <Foto name="wand" sizes="100vw" />
-  </section>
+    <figcaption class="legende">Beispielfoto, nicht die Werkstatt Holzmann</figcaption>
+  </figure>
 
   <section class="abschnitt dunkel verzinkt werte">
     <div class="container">
       <div class="links">
         <h2>Wofür wir stehen</h2>
-        <Foto name="stapel" sizes="(min-width: 60rem) 30vw, 100vw" />
+        <figure>
+          <Foto name="stapel" sizes="(min-width: 60rem) 28rem, 100vw" />
+          <figcaption class="legende">Beispielfoto, nicht die Werkstatt Holzmann</figcaption>
+        </figure>
       </div>
       <ul>
         {
@@ -93,7 +97,7 @@ const values = [
     position: relative;
     min-height: 0;
   }
-  figure :global(img) {
+  .anfang :global(img) {
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
@@ -115,7 +119,7 @@ const values = [
       padding-bottom: 5rem;
       padding-left: max(var(--rand), (100vw - var(--breite)) / 2);
     }
-    figure :global(img) {
+    .anfang :global(img) {
       height: 100%;
       max-height: 62rem;
       min-height: 46rem;
@@ -186,6 +190,11 @@ const values = [
     object-fit: cover;
     object-position: 50% 42%;
   }
+  /* oben statt unten: Unten greifen die Schwalbenschwänze ins Bild */
+  .wand figcaption {
+    top: 0;
+    bottom: auto;
+  }
 
   .werte {
     padding-bottom: calc(var(--abstand) + var(--zinken));
@@ -194,10 +203,15 @@ const values = [
     display: grid;
     gap: 2.5rem 4rem;
   }
-  .links :global(img) {
-    width: 100%;
+  .links figure {
     max-width: 28rem;
     margin-top: 2rem;
+  }
+  .links figcaption {
+    color: var(--tusche-2);
+  }
+  .links :global(img) {
+    width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
     object-position: 50% 78%;

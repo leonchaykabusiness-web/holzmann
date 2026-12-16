@@ -2,13 +2,18 @@
 // Links Werkstattzeichnung, rechts fertiger Schrank: Die rote Schnittlinie lässt sich
 // verschieben. Technisch ist das ein normaler Schieberegler (<input type="range">), der
 // unsichtbar über dem Bild liegt. Dadurch funktionieren Maus, Finger, Pfeiltasten und
-// Screenreader von allein. Ohne JavaScript steht die Linie fest in der Mitte.
+// Screenreader von allein. Ohne JavaScript steht die Linie fest.
+//
+// Ruheposition 53 %: links davon liegen dann alle Maße der Zeichnung bis zur Gesamtbreite,
+// und der Schnitt geht mitten durch das Regal, halb Strich, halb Holz.
 import Moebelbild from './Moebelbild.astro';
 
-const sizes = '(min-width: 60rem) 80vw, 100vw';
+const sizes = '100vw';
+const ruhe = 53;
 ---
 
-<div class="schnittbild" data-schnittbild>
+<div class="schnittbild" data-schnittbild data-ruhe={ruhe}>
+  <div class="flaeche">
   <Moebelbild name="schrank" strich alt="" {sizes} />
   {/* Maße aus dem 3D-Modell, Koordinaten wie im Bild (2000 × 1380) */}
   <svg class="masse" viewBox="0 0 2000 1380" aria-hidden="true">
@@ -30,7 +35,7 @@ const sizes = '(min-width: 60rem) 80vw, 100vw';
       <g class="klein">
         <text x="505" y="1257">640</text><text x="793" y="1257">640</text><text x="1081" y="1257">640</text><text x="1368" y="1257">640</text><text x="1656" y="1257">640</text>
       </g>
-      <text x="1081" y="1308">3200</text>
+      <text x="793" y="1309">3200</text>
       <text transform="translate(264 676) rotate(-90)">2500</text>
       <text transform="translate(1874 1002) rotate(-90)">1050</text>
     </g>
@@ -38,16 +43,17 @@ const sizes = '(min-width: 60rem) 80vw, 100vw';
   <div class="holz">
     <Moebelbild
       name="schrank"
-      alt="Einbauschrank aus Eiche unter einer Dachschräge: vier Türen, zwei Schubladen und ein offenes Regalfach mit Büchern"
+      alt="Einbauschrank aus Eiche unter einer Dachschräge: vier Türen, zwei Schubladen und ein offenes Regalfach mit Büchern und Kästen"
       {sizes}
     />
+  </div>
   </div>
   <div class="linie" aria-hidden="true"><span>A</span><span>A</span></div>
   <input
     type="range"
     min="0"
     max="100"
-    value="50"
+    value={ruhe}
     aria-label="Schnittlinie verschieben: links Zeichnung, rechts fertiger Schrank"
     hidden
   />
@@ -65,7 +71,8 @@ const sizes = '(min-width: 60rem) 80vw, 100vw';
       regler.setAttribute('aria-valuetext', `${Math.round(wert)} Prozent Zeichnung`);
       bild.style.setProperty('--schnitt', `${wert}%`);
     };
-    setzen(50);
+    const ruhe = Number(bild.dataset.ruhe);
+    setzen(ruhe);
 
     let angefasst = false;
     regler.addEventListener('input', () => {
@@ -85,7 +92,7 @@ const sizes = '(min-width: 60rem) 80vw, 100vw';
           if (angefasst) return;
           const t = Math.min((jetzt - start) / 1900, 1);
           const weich = 1 - (1 - t) ** 3;
-          setzen(96 - 52 * weich);
+          setzen(96 - (96 - ruhe) * weich);
           if (t < 1) requestAnimationFrame(bildlauf);
         };
         requestAnimationFrame(bildlauf);
@@ -97,9 +104,15 @@ const sizes = '(min-width: 60rem) 80vw, 100vw';
 
 <style>
   .schnittbild {
-    --schnitt: 50%;
+    --schnitt: 53%; /* wie "ruhe" oben */
+    --schild: 2.4rem;
     position: relative;
     overflow: hidden;
+    /* Streifen unter dem Bild für das untere A, sonst verdeckt es die Maßlinien */
+    padding-bottom: var(--schild);
+  }
+  .flaeche {
+    position: relative;
     aspect-ratio: 2000 / 1380;
   }
   .schnittbild :global(img),
@@ -144,8 +157,8 @@ const sizes = '(min-width: 60rem) 80vw, 100vw';
     left: -1px;
     display: grid;
     place-items: center;
-    width: 2.4rem;
-    height: 2.4rem;
+    width: var(--schild);
+    height: var(--schild);
     transform: translateX(-50%);
     background: var(--rotstift);
     color: #fff;
@@ -182,9 +195,10 @@ const sizes = '(min-width: 60rem) 80vw, 100vw';
     .klein {
       display: none;
     }
+    .schnittbild {
+      --schild: 1.9rem;
+    }
     .linie span {
-      width: 1.9rem;
-      height: 1.9rem;
       font-size: 1.1rem;
     }
   }

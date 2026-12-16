@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { HONEYPOT_FIELD, createRateLimiter, limiterKey, validateContact } from './contact';
+import {
+  HONEYPOT_FIELD,
+  checkSubmission,
+  createRateLimiter,
+  limiterKey,
+  validateContact,
+} from './contact';
 import { maskEmail } from './inquiry';
 
 /** Baut ein Formular wie der Browser es schicken würde, mit gültigen Standardwerten. */
@@ -84,6 +90,21 @@ describe('validateContact', () => {
     }
   });
 
+  it('zählt Zeilenumbrüche wie der Browser als ein Zeichen', () => {
+    // 2000 Zeichen mit 10 Umbrüchen: Der Browser erlaubt das, schickt aber \r\n,
+    // also kommen 2010 Zeichen auf dem Server an.
+    const message = `${'a'.repeat(199)}\r\n`.repeat(9) + 'a'.repeat(198) + '\r\n' + 'b';
+    expect(message.length).toBe(2000 + 10);
+    const result = validateContact(form({ message }));
+    expect(result.status).toBe('ok');
+    if (result.status === 'ok') {
+      expect(result.data.message).not.toContain('\r');
+      expect(result.data.message.length).toBe(2000);
+    }
+    // Ein Zeichen mehr ist auch mit Umbrüchen zu viel.
+    expect(validateContact(form({ message: `${message}b` })).status).toBe('invalid');
+  });
+
   it('gibt die eingegebenen Werte zurück, damit niemand alles neu tippen muss', () => {
     const result = validateContact(form({ email: 'falsch' }));
     expect(result.status).toBe('invalid');
@@ -108,6 +129,41 @@ describe('validateContact', () => {
   it('lässt HTML als normalen Text durch (Astro maskiert es beim Anzeigen)', () => {
     const result = validateContact(form({ message: '<script>alert(1)</script> Regal bitte' }));
     expect(result.status).toBe('ok');
+  });
+});
+
+describe('checkSubmission', () => {
+  const limiterFor = (limit: number) => {
+    const limiter = createRateLimiter({ limit, windowMs: 1000, now: () => 0 });
+    return () => limiter.allow('1.2.3.4');
+  };
+
+  it('zählt ungültige Eingaben nicht: Tippfehler sperren niemanden aus', () => {
+    const allow = limiterFor(1);
+    for (let i = 0; i < 10; i++) {
+      expect(checkSubmission(form({ email: 'falsch' }), allow).status).toBe('invalid');
+    }
+    expect(checkSubmission(form(), allow).status).toBe('ok');
+  });
+
+  it('bremst gültige Anfragen über dem Limit und behält dabei die Eingaben', () => {
+    const allow = limiterFor(2);
+    expect(checkSubmission(form(), allow).status).toBe('ok');
+    expect(checkSubmission(form(), allow).status).toBe('ok');
+    const result = checkSubmission(form(), allow);
+    expect(result.status).toBe('limited');
+    if (result.status === 'limited') {
+      expect(result.values.message).toBe('Ich hätte gern ein Bücherregal aus Eiche.');
+      expect(result.values.privacy).toBe('on');
+    }
+  });
+
+  it('zählt Spam mit, verrät dem Bot aber nicht, dass er gebremst wird', () => {
+    const allow = limiterFor(2);
+    for (let i = 0; i < 4; i++) {
+      expect(checkSubmission(form({ [HONEYPOT_FIELD]: 'x' }), allow).status).toBe('spam');
+    }
+    expect(checkSubmission(form(), allow).status).toBe('limited');
   });
 });
 

@@ -6,6 +6,7 @@
 // Deshalb wird hier auf dem Server alles noch einmal streng geprüft.
 
 import { z } from 'astro/zod';
+import { normalizeNewlines } from './groesse';
 
 // Name des versteckten Lockvogel-Feldes ("Honeypot"). Menschen sehen es nicht,
 // viele Spam-Bots füllen aber blind jedes Feld aus.
@@ -42,6 +43,8 @@ export const contactSchema = z.object({
     .default(''),
   message: z
     .string({ error: 'Bitte beschreiben Sie Ihr Anliegen.' })
+    // Vor max(): Ein Zeilenumbruch soll als ein Zeichen zählen, wie im Browser.
+    .overwrite(normalizeNewlines)
     .trim()
     .min(10, { error: 'Bitte beschreiben Sie Ihr Anliegen in mindestens 10 Zeichen.' })
     .max(2000, { error: 'Die Nachricht darf höchstens 2000 Zeichen lang sein.' }),
@@ -100,6 +103,31 @@ export function validateContact(formData: FormData): ContactResult {
     }
   }
   return { status: 'invalid', errors, values };
+}
+
+/**
+ * Erst prüfen, dann zählen. Sonst wäre nach fünf Tippfehlern zehn Minuten lang
+ * Schluss, obwohl noch keine einzige Anfrage verschickt wurde.
+ * Das schwächt den Schutz nicht: Eine ungültige Eingabe löst nichts aus, keine
+ * Mail und keine Turnstile-Abfrage. Sie kostet so viel wie ein Seitenaufruf.
+ * `allow` ist der Rate-Limiter für diesen Besucher (true = erlaubt).
+ */
+export function checkSubmission(
+  formData: FormData,
+  allow: () => boolean,
+): ContactResult | { status: 'limited'; values: ContactValues } {
+  const result = validateContact(formData);
+
+  if (result.status === 'spam') {
+    // Bots zählen weiter mit, bekommen aber nie eine andere Antwort als sonst.
+    allow();
+    return result;
+  }
+  if (result.status === 'ok' && !allow()) {
+    // Eingaben mitgeben, damit der Text in der Antwort (429) erhalten bleibt.
+    return { status: 'limited', values: result.data };
+  }
+  return result;
 }
 
 /**

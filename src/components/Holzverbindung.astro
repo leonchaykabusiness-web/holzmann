@@ -34,9 +34,11 @@ const quelle = (name: string) => ({
   <img
     class="fertig"
     {...quelle('zinken-zu')}
-    alt="Eckverbindung aus zwei Brettern: Die Schwalbenschwänze des hellen Eichenbretts greifen in die Zinken des dunklen Nussbaumbretts"
-    fetchpriority="high"
+    alt="Computerbild: Eckverbindung aus zwei Brettern: Die Schwalbenschwänze des hellen Eichenbretts greifen in die Zinken des dunklen Nussbaumbretts"
+    fetchpriority="low"
   />
+  {/* fetchpriority="low" oben: Das fertige Bild erscheint erst nach 1,75 Sekunden. Die Ebenen
+      sieht man sofort, sie sollen zuerst laden. */}
   {/* Bemaßung in denselben Koordinaten wie das Bild (2000 × 2000). */}
   <svg class="masse" viewBox="0 0 2000 2000" aria-hidden="true">
     <defs>

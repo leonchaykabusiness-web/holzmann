@@ -22,36 +22,55 @@ static void zinken(double h){ // Einheiten: Meter. T=Schwalbenbrett oben, P=Zink
 
 static int farbe(double r,double g,double b,double ro,double f0){return mat(1,0,v(r,g,b),1,1,ro,f0,0);}
 static void fest(S*s,double off){s->off=off;s->o=v(0,0,0);}
+static S*prisma(double x,double y,double r,double z0,double z1,int m){S*s=solid(m,Z);for(int i=0;i<12;i++){double a=i*6.2831853/12;V n=v(cos(a),sin(a),0);pl(s,n,r+n.x*x+n.y*y,0);}pl(s,Z,z1,0);pl(s,v(0,0,-1),-z0,0);s->cyl=1;s->ax=v(x,y,0);return s;}
+// Buch: steht auf z0, Ruecken vorn bei y0, neig>0 lehnt nach links. Zwei feine Streifen als Praegung.
+static void buch(double x,double z0,double w,double h,double y0,double tief,double neig,int m,int praeg){
+ double c=cos(neig),t=sin(neig);V r=v(c,0,t),o=v(-t,0,c);S*s=solid(m,Z);
+ double dx=x*c+z0*t,dz=-x*t+z0*c;pl(s,r,dx+w,0);pl(s,mul(r,-1),-dx,0);pl(s,o,dz+h,0);pl(s,mul(o,-1),-dz,0);pl(s,v(0,1,0),y0+tief,0);pl(s,v(0,-1,0),-y0,0);
+ if(praeg>=0)for(int k=0;k<2;k++){double a=k?h*.70:h*.80,b=k?h*.71:h*.81;s=solid(praeg,Z);pl(s,r,dx+w-.0015,1);pl(s,mul(r,-1),-dx-.0015,1);pl(s,o,dz+b,1);pl(s,mul(o,-1),-dz-a,1);pl(s,v(0,1,0),y0+.01,1);pl(s,v(0,-1,0),-y0+.0003,1);}}
 static void schrank(void){RND=.0012;
- int ei=mat(0,1,v(.88,.72,.52),1.25,1.75,.25,.04,0),bo=mat(0,2,v(.80,.80,.80),1.5,1.35,.3,.035,1),wa=farbe(.80,.81,.80,.5,.02),sw=farbe(.018,.02,.022,.2,.05),so=farbe(.05,.05,.05,.4,.02);
- int bu[5]={farbe(.10,.17,.22,.3,.03),farbe(.60,.58,.52,.3,.03),farbe(.42,.08,.05,.3,.03),farbe(.16,.22,.17,.3,.03),farbe(.75,.73,.68,.3,.03)};
- S*s;double K=2.636,F=.453;
+ // Vier Fronten aus ruhigem, gerade gewachsenem Furnier: jede mit eigenem Ausschnitt und leicht eigenem Ton.
+ // Schublade und Tuer darueber teilen sich den Ausschnitt, die Maserung laeuft also durch.
+ double ton[4]={1.0,.955,.985,1.03},aus[4]={.13,.47,.79,.31};int fr[4];for(int i=0;i<4;i++)fr[i]=mat(0,2,v(1.03*ton[i],1.48*ton[i],2.02*ton[i]),1.3,2.1,.25,.04,0);
+ int ei=fr[0],bo=mat(0,1,v(.54,.49,.44),1.5,1.35,.3,.035,1),wa=farbe(.80,.81,.80,.5,.02),sw=farbe(.018,.02,.022,.2,.05),so=farbe(.035,.035,.036,.4,.02);
+ int bu[6]={farbe(.055,.085,.115,.3,.03),farbe(.62,.585,.50,.3,.03),farbe(.30,.085,.05,.3,.03),farbe(.13,.16,.125,.3,.03),farbe(.70,.68,.62,.3,.03),farbe(.36,.29,.20,.3,.03)};
+ int gold=farbe(.52,.42,.24,.25,.05),ton1=farbe(.50,.485,.45,.25,.045),lein=farbe(.45,.44,.40,.5,.02),lein2=farbe(.40,.39,.355,.5,.02),papier=farbe(.74,.70,.60,.5,.02);
+ S*s;double K=2.636,F=.453,SF=.006; // SF = Schattenfuge zur Schraege: 6 mm
  s=box(-6,8,-8,1.2,-.05,0,bo,X); fest(s,.3);
  box(-6,8,.62,.75,0,4,wa,Z); // Rueckwand
- box(3.52,3.7,-8,.8,0,4,wa,Z); // Kniestock
- s=solid(wa,Z);pl(s,v(-F,0,-1),-(K+.012),0);pl(s,v(0,0,1),4,0);pl(s,v(1,0,0),3.6,0);pl(s,v(-1,0,0),-.28,0);pl(s,v(0,-1,0),8,0);pl(s,v(0,1,0),.8,0);
- s=box(-6,.28,-8,.8,K+.012-.28*F,4,wa,Z);
+ box(3.506,3.7,-8,.8,0,4,wa,Z); // Kniestock
+ s=solid(wa,Z);pl(s,v(-F,0,-1),-(K+SF),0);pl(s,v(0,0,1),4,0);pl(s,v(1,0,0),3.6,0);pl(s,v(-1,0,0),-.28,0);pl(s,v(0,-1,0),8,0);pl(s,v(0,1,0),.8,0);
+ s=box(-6,.28,-8,.8,K+SF-.28*F,4,wa,Z);
  // Korpus
- double x0=.30,B=.64;fest(box(x0,x0+5*B+.01,.05,.6,0,.07,so,X),.1);
- box(x0-.02,x0,0,.6,0,K-x0*F,ei,Z);s=&sc[ns-1];fest(s,.2);
- for(int i=0;i<5;i++){double a=x0+i*B,b=a+B;
-  if(i!=2){s=solid(ei,Z);pl(s,v(1,0,0),b-.0025,0);pl(s,v(-1,0,0),-(a+.0025),0);pl(s,v(0,-1,0),0,0);pl(s,v(0,1,0),.02,0);pl(s,v(0,0,-1),-((i>2)?.475:.075),0);pl(s,v(F,0,1),K-.018,0);fest(s,.2);
-   if(i>2){s=box(a+.0025,b-.0025,0,.02,.075,.47,ei,Z);fest(s,.2);box(a+.24,b-.24,-.022,-.012,.415,.425,sw,X);}
+ double x0=.30,B=.64,xr=x0+5*B;fest(box(x0,xr,.05,.6,0,.07,so,X),.1);
+ s=solid(ei,Z);pl(s,v(1,0,0),x0,0);pl(s,v(-1,0,0),-(x0-.02),0);pl(s,v(0,-1,0),0,0);pl(s,v(0,1,0),.6,0);pl(s,v(0,0,-1),0,0);pl(s,v(F,0,1),K,0);fest(s,.2);
+ s=solid(so,X);pl(s,v(1,0,0),xr+.006,0);pl(s,v(-1,0,0),-(x0-.018),0);pl(s,v(0,-1,0),-.012,0);pl(s,v(0,1,0),.62,0);pl(s,v(F,0,1),K+SF+.002,0);pl(s,v(-F,0,-1),-(K-.004),0); // dunkel hinter der Fuge
+ box(xr-.001,xr+.006,.012,.6,0,1.05,so,Z);
+ for(int i=0,f=0;i<5;i++){double a=x0+i*B,b=a+B;
+  if(i!=2){int m=fr[f];double of=aus[f];f++;s=solid(m,Z);pl(s,v(1,0,0),b-.0015,0);pl(s,v(-1,0,0),-(a+.0015),0);pl(s,v(0,-1,0),0,0);pl(s,v(0,1,0),.02,0);pl(s,v(0,0,-1),-((i>2)?.473:.075),0);pl(s,v(F,0,1),K,0);fest(s,of);
+   if(i>2){s=box(a+.0015,b-.0015,0,.02,.075,.470,m,Z);fest(s,of);box(a+.24,b-.24,-.022,-.012,.415,.425,sw,X);}
    double gx=(i==0||i==3)?b-.045:a+.045;double gz=i>2?.78:1.02;box(gx-.005,gx+.005,-.022,-.012,gz,gz+.16,sw,X);
-   s=solid(so,Z);pl(s,v(1,0,0),b,0);pl(s,v(-1,0,0),-a,0);pl(s,v(0,-1,0),-.021,0);pl(s,v(0,1,0),.6,0);pl(s,v(0,0,-1),-.07,0);pl(s,v(F,0,1),K-.02,0);
+   s=solid(so,Z);pl(s,v(1,0,0),b,0);pl(s,v(-1,0,0),-a,0);pl(s,v(0,-1,0),-.021,0);pl(s,v(0,1,0),.6,0);pl(s,v(0,0,-1),-.07,0);pl(s,v(F,0,1),K-.003,0);
   }else{
-   s=solid(ei,Z);pl(s,v(1,0,0),b,0);pl(s,v(-1,0,0),-a,0);pl(s,v(0,-1,0),-.57,0);pl(s,v(0,1,0),.6,0);pl(s,v(0,0,-1),-.07,0);pl(s,v(F,0,1),K-.02,0);
-   for(int k=0;k<2;k++){double q=k?b-.02:a;s=solid(ei,Z);pl(s,v(1,0,0),q+.02,0);pl(s,v(-1,0,0),-q,0);pl(s,v(0,-1,0),0,0);pl(s,v(0,1,0),.57,0);pl(s,v(0,0,-1),-.07,0);pl(s,v(F,0,1),K-.018,0);}
-   double zs[5]={.075,.47,.83,1.17,1.48};for(int k=0;k<5;k++)box(a+.02,b-.02,.004,.57,zs[k],zs[k]+.022,ei,X);
-   s=solid(ei,X);pl(s,v(1,0,0),b,0);pl(s,v(-1,0,0),-a,0);pl(s,v(0,-1,0),0,0);pl(s,v(0,1,0),.57,0);pl(s,v(F,0,1),K-.018,0);pl(s,v(-F,0,-1),-(K-.042),0);
-   for(int k=1;k<4;k++){double x=a+(k==2?.20:.04);for(int j=0;j<(k==3?6:k==1?9:7);j++){double w=.018+.022*h1(k,j),h=.19+.06*h1(j,k+4);box(x,x+w,.10+.03*h1(j,k),.32,zs[k]+.022,zs[k]+.022+h,bu[(int)(5*h1(j+3,k*2))],Z);x+=w+.001;}}
-   box(a+.12,b-.16,.08,.42,.097,.20,bu[4],X);box(a+.15,b-.2,.1,.4,.20,.245,bu[1],X);
+   s=solid(fr[1],Z);pl(s,v(1,0,0),b,0);pl(s,v(-1,0,0),-a,0);pl(s,v(0,-1,0),-.36,0);pl(s,v(0,1,0),.6,0);pl(s,v(0,0,-1),-.07,0);pl(s,v(F,0,1),K-.003,0);fest(s,.62);
+   for(int k=0;k<2;k++){double q=k?b-.02:a;s=solid(ei,Z);pl(s,v(1,0,0),q+.02,0);pl(s,v(-1,0,0),-q,0);pl(s,v(0,-1,0),0,0);pl(s,v(0,1,0),.36,0);pl(s,v(0,0,-1),-.07,0);pl(s,v(F,0,1),K,0);fest(s,.2+.3*k);}
+   double zs[5]={.075,.47,.83,1.17,1.48};for(int k=0;k<5;k++)fest(box(a+.02,b-.02,.004,.36,zs[k],zs[k]+.022,fr[k%4],X),.15+.17*k);
+   s=solid(ei,X);pl(s,v(1,0,0),b,0);pl(s,v(-1,0,0),-a,0);pl(s,v(0,-1,0),0,0);pl(s,v(0,1,0),.36,0);pl(s,v(F,0,1),K,0);pl(s,v(-F,0,-1),-(K-.024),0);fest(s,.4);
+   double e=a+.02,z;
+   // Fach 4: hohe Buecher, das letzte lehnt an
+   z=zs[3]+.022;{double w[7]={.034,.022,.028,.041,.019,.026,.03},h[7]={.232,.205,.226,.247,.198,.214,.22},y[7]={.052,.066,.058,.045,.07,.06,.056};int m[7]={0,4,5,3,1,0,2};double x=e+.004;for(int j=0;j<7;j++){buch(x,z,w[j],h[j],y[j],.17,0,bu[m[j]],(j%2)?-1:gold);x+=w[j]+.0008;}buch(x+.056,z,.024,.222,.062,.165,.25,bu[4],-1);}
+   // Fach 3: liegender Stapel, daneben ein Gefaess aus Steinzeug
+   z=zs[2]+.022;{double h[4]={.034,.026,.038,.022},w[4]={.27,.25,.235,.20},d[4]={.0,.008,.004,.02};int m[4]={0,1,2,4};for(int j=0;j<4;j++){double xl=b-.33+d[j];box(xl,xl+w[j],.05+d[j],.24,z,z+.0025,bu[m[j]],X);box(xl+.004,xl+w[j],.054+d[j],.236,z+.0025,z+h[j]-.0025,papier,X);box(xl,xl+w[j],.05+d[j],.053+d[j],z,z+h[j],bu[m[j]],X);box(xl+.05,xl+.053,.0497+d[j],.051+d[j],z+.001,z+h[j]-.001,gold,X);box(xl+w[j]-.053,xl+w[j]-.05,.0497+d[j],.051+d[j],z+.001,z+h[j]-.001,gold,X);box(xl,xl+w[j],.05+d[j],.24,z+h[j]-.0025,z+h[j],bu[m[j]],X);z+=h[j]+.0005;}}
+   z=zs[2]+.022;prisma(a+.16,.17,.066,z,z+.142,ton1);prisma(a+.16,.17,.069,z+.1425,z+.160,ton1);prisma(a+.16,.17,.014,z+.160,z+.178,fr[2]);
+   // Fach 2: Ordnerhohe Baende links, wenige kleine rechts
+   z=zs[1]+.022;{double w[5]={.045,.045,.045,.03,.026},h[5]={.292,.292,.292,.25,.238};int m[5]={3,3,3,1,5};double x=e+.004;for(int j=0;j<5;j++){buch(x,z,w[j],h[j],j<3?.05:.062,.2,0,bu[m[j]],j<3?gold:-1);x+=w[j]+.0008;}buch(x+.06,z,.021,.236,.066,.17,.22,bu[0],gold);}
+   // Fach 1: zwei Leinenkaesten mit Deckel und Griffschild
+   z=zs[0]+.022;for(int j=0;j<2;j++){double xl=a+.045+j*.285,h=j?.215:.215,w=.262;box(xl+.003,xl+w-.003,.053,.33,z,z+h-.052,lein2,Z);box(xl,xl+w,.05,.333,z+h-.05,z+h,lein,X);box(xl+w/2-.034,xl+w/2+.034,.0505,.054,z+.085,z+.115,gold,X);box(xl+w/2-.030,xl+w/2+.030,.0498,.054,z+.089,z+.111,papier,X);}
   }}
  cam(v(1.72,-4.3,1.22),v(1.72,0,1.22),1.035);
  eTop=v(.50,.55,.62);eHor=v(.50,.52,.56);eBot=v(.3,.3,.3);
  light(v(-1.6,-2.3,1.6),v(0,.8,0),v(0,0,.75),v(20,20,20));expo=1.25;
 }
-static S*prisma(double x,double y,double r,double z0,double z1,int m){S*s=solid(m,Z);for(int i=0;i<12;i++){double a=i*6.2831853/12;V n=v(cos(a),sin(a),0);pl(s,n,r+n.x*x+n.y*y,0);}pl(s,Z,z1,0);pl(s,v(0,0,-1),-z0,0);s->cyl=1;s->ax=v(x,y,0);return s;}
 static void bein(double x,double y,double dx,double dy,double h,double o,double u,int m){ // konisches Bein
  S*s=solid(m,Z);double k=(o-u)/h;pl(s,v(1,0,dx>0?0:-k),dx>0?x+o/2:x-o/2+u,0);pl(s,v(-1,0,dx>0?-k:0),dx>0?-(x+o/2-u):-(x-o/2),0);pl(s,v(0,1,dy>0?0:-k),dy>0?y+o/2:y-o/2+u,0);pl(s,v(0,-1,dy>0?-k:0),dy>0?-(y+o/2-u):-(y-o/2),0);pl(s,Z,h,0);pl(s,v(0,0,-1),0,0);}
 static void tisch(void){RND=.002;

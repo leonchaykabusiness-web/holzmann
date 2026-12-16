@@ -1,11 +1,11 @@
 ---
 import LegalLayout from '../layouts/LegalLayout.astro';
-import { site } from '../data/site';
+import { betreiber } from '../data/site';
 ---
 
 <LegalLayout
   title="Datenschutzerklärung"
-  description="Welche Daten die Website der Tischlerei Holzmann verarbeitet, wozu und an wen sie weitergegeben werden."
+  description="Welche Daten das Demo-Projekt Tischlerei Holzmann verarbeitet, wozu und an wen sie weitergegeben werden."
   updated="Dezember 2026"
 >
   <h2>Das Wichtigste in Kürze</h2>
@@ -14,20 +14,32 @@ import { site } from '../data/site';
     <li>
       Keine externen Schriften, Bilder oder Skripte. Einzige Ausnahme: Auf den
       Seiten Kontakt und KI-Assistent lädt Ihr Browser den Spam-Schutz
-      Cloudflare Turnstile (siehe Abschnitt 5).
+      Cloudflare Turnstile (siehe Abschnitt 5), sobald dort ein Formular angeboten wird.
     </li>
     <li>Daten fallen nur an, wenn Sie die Seite aufrufen, das Kontaktformular nutzen oder dem KI-Assistenten eine Frage stellen.</li>
   </ul>
 
   <h2>Verantwortliche Stelle</h2>
   <p>
-    {site.name}, Anna Holzmann<br />
-    {site.address.street}, {site.address.city}<br />
-    E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
+    Verantwortlich für die Datenverarbeitung ist {betreiber.name}. Er betreibt diese Website,
+    und nur er erhält die Nachrichten aus dem Kontaktformular. Wo hier „wir“ steht, ist er gemeint.
   </p>
   <p>
-    Hinweis zum Demo-Projekt: Die Tischlerei ist erfunden. Tatsächlich betreibt
-    Leon Chayka diese Website; Anfragen über das Kontaktformular gehen an ihn.
+    {
+      betreiber.email ? (
+        <>
+          E-Mail: <a href={`mailto:${betreiber.email}`}>{betreiber.email}</a>
+        </>
+      ) : (
+        <>
+          Sie erreichen ihn über das <a href="/kontakt#formular">Kontaktformular</a>.
+        </>
+      )
+    }
+  </p>
+  <p>
+    Die Tischlerei Holzmann und Anna Holzmann sind erfunden. Bei einem echten Betrieb stünden hier
+    dessen Name, Anschrift und E-Mail-Adresse.
   </p>
 
   <h2>1. Aufruf der Website (Hosting)</h2>
@@ -49,20 +61,20 @@ import { site } from '../data/site';
     Wenn Sie uns über das Formular schreiben, verarbeiten wir Name,
     E-Mail-Adresse, optional Ihre Telefonnummer und Ihre Nachricht, um Ihre
     Anfrage zu beantworten. Die Anfrage wird als E-Mail über den Dienst
-    Resend (Resend, Inc., USA) an uns zugestellt.
+    Resend (Resend, Inc., USA) an {betreiber.name} zugestellt.
   </p>
   <p>
     Rechtsgrundlage: Ihre Einwilligung, die Sie mit dem Häkchen im Formular
-    geben (Art. 6 Abs. 1 lit. a DSGVO), bzw. die Anbahnung eines Auftrags
-    (Art. 6 Abs. 1 lit. b DSGVO). Sie können die Einwilligung jederzeit
-    widerrufen. Wir löschen Anfragen, sobald sie erledigt sind und keine
+    geben (Art. 6 Abs. 1 lit. a DSGVO). Sie können die Einwilligung jederzeit
+    widerrufen, der Weg steht in Abschnitt 6. Wir löschen Anfragen, sobald sie erledigt sind und keine
     Aufbewahrungspflicht besteht.
   </p>
 
   <h2>3. KI-Assistent</h2>
   <p>
     Auf der Seite <a href="/assistent">KI-Assistent</a> können Sie allgemeine
-    Fragen stellen. Ihre Frage wird zur Beantwortung an Anthropic (Anthropic,
+    Fragen stellen, sobald der Assistent freigeschaltet ist. Solange dort nur ein
+    Beispielgespräch steht, werden keine Fragen übermittelt. Danach gilt: Ihre Frage wird zur Beantwortung an Anthropic (Anthropic,
     PBC, USA) übermittelt, den Anbieter des KI-Modells Claude. Gespeichert
     wird die Frage auf dieser Website nicht; unser Protokoll enthält nur ihre
     Länge und den technischen Verbrauch.
@@ -112,13 +124,27 @@ import { site } from '../data/site';
     unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Daten können in die USA
     übermittelt werden; dafür stützt sich Cloudflare auf das EU-US Data
     Privacy Framework bzw. Standardvertragsklauseln. Mehr in der{' '}
-    <a href="https://www.cloudflare.com/de-de/turnstile-privacy-policy/">Turnstile-Datenschutzerklärung</a>
+    <a href="https://www.cloudflare.com/de-de/turnstile-privacy-policy/">Turnstile-Datenschutzerklärung</a>{' '}
     und der{' '}
     <a href="https://www.cloudflare.com/de-de/privacypolicy/">Datenschutzerklärung von Cloudflare</a>.
   </p>
 
   <h2>6. Ihre Rechte</h2>
-  <p>Sie haben das Recht auf</p>
+  <p>
+    Für alle Anliegen genügt eine Nachricht an {betreiber.name},{' '}
+    {
+      betreiber.email ? (
+        <>
+          per E-Mail an <a href={`mailto:${betreiber.email}`}>{betreiber.email}</a>.
+        </>
+      ) : (
+        <>
+          zum Beispiel über das <a href="/kontakt#formular">Kontaktformular</a>.
+        </>
+      )
+    }{' '}
+    Sie haben das Recht auf
+  </p>
   <ul>
     <li>Auskunft über Ihre gespeicherten Daten (Art. 15 DSGVO),</li>
     <li>Berichtigung (Art. 16) und Löschung (Art. 17),</li>

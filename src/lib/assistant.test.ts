@@ -1,9 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { site } from '../data/site';
 import {
   askAssistant,
   buildSystemPrompt,
+  checkQuestion,
   createDailyBudget,
   questionSchema,
   type MessageCreator,
@@ -48,12 +48,41 @@ describe('questionSchema', () => {
   });
 });
 
+describe('checkQuestion', () => {
+  it('zählt Zeilenumbrüche wie der Browser als ein Zeichen', () => {
+    // 500 Zeichen mit 5 Umbrüchen kommen als 505 Zeichen auf dem Server an.
+    const frage = 'Regal?\r\n'.repeat(5) + 'x'.repeat(500 - 5 * 7);
+    expect(frage.length).toBe(505);
+    expect(checkQuestion(frage, () => true).status).toBe('ok');
+    expect(checkQuestion(`${frage}x`, () => true).status).toBe('invalid');
+  });
+
+  it('zählt ungültige Fragen nicht mit und gibt den Text vollständig zurück', () => {
+    const allow = vi.fn(() => true);
+    const zuLang = 'x'.repeat(600);
+    expect(checkQuestion(zuLang, allow)).toMatchObject({ status: 'invalid', question: zuLang });
+    expect(checkQuestion(null, allow).status).toBe('invalid');
+    expect(allow).not.toHaveBeenCalled();
+  });
+
+  it('bremst über dem Limit und behält die Frage', () => {
+    expect(checkQuestion('Welche Holzarten?', () => false)).toEqual({
+      status: 'limited',
+      question: 'Welche Holzarten?',
+    });
+  });
+});
+
 describe('buildSystemPrompt', () => {
   it('enthält die Firmendaten aus site.ts', () => {
     const prompt = buildSystemPrompt();
     expect(prompt).toContain('Tischlerei Holzmann');
     expect(prompt).toContain('Hobelweg 12');
     expect(prompt).toContain('Möbel nach Maß');
+  });
+
+  it('verschweigt nicht, dass die Tischlerei erfunden ist', () => {
+    expect(buildSystemPrompt()).toContain('Die Tischlerei ist erfunden');
   });
 
   it('enthält die Regel gegen Prompt-Injection', () => {
@@ -91,7 +120,7 @@ describe('askAssistant', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const result = await askAssistant('…', fakeMessages({ stop_reason: 'refusal', content: [] }));
     expect(result.status).toBe('declined');
-    expect(result.answer).toContain(site.phone);
+    expect(result.answer).toContain('Kontaktformular');
   });
 
   it('fängt API-Fehler ab und loggt weder Frage noch Fehlermeldung', async () => {

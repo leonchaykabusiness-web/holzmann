@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../data/site';
-import { askAssistant, questionSchema, MAX_QUESTION_LENGTH } from '../lib/assistant';
+import { askAssistant, checkQuestion, MAX_QUESTION_LENGTH } from '../lib/assistant';
+import { bodySizeError } from '../lib/groesse';
 import { assistantLimiter, assistantDailyBudget } from '../lib/limits';
 import { ANTHROPIC_API_KEY, TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY } from 'astro:env/server';
 import {
@@ -26,6 +26,29 @@ const examples = [
   'Wie läuft ein Auftrag bei euch ab?',
 ];
 
+// Beispielgespräch, solange der Assistent nicht freigeschaltet ist. Von Hand geschrieben
+// und auf der Seite auch so beschriftet. Die Antworten halten sich an dieselben Regeln und
+// Firmendaten wie der echte Assistent (src/lib/assistant.ts): keine Preise, keine Zusagen.
+const beispiel = [
+  {
+    frage: 'Baut ihr auch Einbauschränke unter Dachschrägen?',
+    antwort:
+      'Ja, Einbauschränke und Nischenlösungen gehören zu unseren Möbeln nach Maß. Für die Schräge kommen wir zum Aufmaß zu Ihnen und beraten Sie zu Holz und Gestaltung.',
+  },
+  {
+    frage: 'Was kostet ein Einbauschrank ungefähr?',
+    antwort:
+      'Einen Preis kann ich Ihnen nicht nennen. Nach dem Aufmaß bekommen Sie einen Entwurf und einen verbindlichen Festpreis. Am besten schildern Sie Ihr Projekt im Kontaktformular.',
+  },
+];
+
+// Was der Assistent darf und was nicht, so wie es in src/lib/assistant.ts programmiert ist.
+const grenzen = [
+  { titel: 'Keine Preise, keine Termine', text: 'Er ist angewiesen, dafür immer auf ein Angebot vom Menschen zu verweisen.' },
+  { titel: 'Nur Wissen aus dieser Website', text: 'Er bekommt Leistungen, Ablauf und Öffnungszeiten mit. Was er nicht weiß, soll er sagen.' },
+  { titel: 'Nur Text, keine Aktionen', text: 'Er hat keinen Zugriff auf E-Mails, Kalender oder Kundendaten und kann nichts auslösen.' },
+];
+
 let question = '';
 let answer = '';
 let error = '';
@@ -33,13 +56,26 @@ const available = Boolean(ANTHROPIC_API_KEY);
 // Spam-Schutz nur, wenn beide Turnstile-Schlüssel in Vercel gesetzt sind.
 const turnstileEnabled = isTurnstileEnabled(TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY);
 
+// Klick auf eine Beispielfrage: "?beispiel=2" füllt das Feld vor. In der Adresse steht nur
+// die Nummer, nicht der Text. So kann niemand einen Link bauen, der Besuchern einen
+// fremden Text ins Feld legt, und es landet keine Frage in der Adresszeile.
+question = examples[Number(Astro.url.searchParams.get('beispiel')) - 1] ?? '';
+
 if (Astro.request.method === 'POST') {
-  if (!available) {
+  // Die Antwort enthält die Frage des Besuchers: nirgends zwischenspeichern.
+  Astro.response.headers.set('Cache-Control', 'private, no-store');
+  // Größe immer zuerst prüfen, noch bevor etwas eingelesen wird (siehe lib/groesse.ts).
+  const sizeError = bodySizeError(Astro.request.headers.get('content-length'));
+
+  if (sizeError) {
+    Astro.response.status = sizeError;
+    error =
+      sizeError === 413
+        ? `Bitte fassen Sie sich kürzer (höchstens ${MAX_QUESTION_LENGTH} Zeichen).`
+        : 'Die Anfrage konnte nicht gelesen werden.';
+  } else if (!available) {
     Astro.response.status = 503;
-    error = 'Der Assistent ist gerade nicht eingerichtet.';
-  } else if (!assistantLimiter.allow(Astro.clientAddress)) {
-    Astro.response.status = 429;
-    error = 'Sie haben in kurzer Zeit sehr viele Fragen gestellt. Bitte versuchen Sie es in einigen Minuten erneut.';
+    error = 'Der Assistent ist noch nicht freigeschaltet und kann deshalb nicht antworten.';
   } else {
     let formData: FormData | null = null;
     try {
@@ -50,15 +86,17 @@ if (Astro.request.method === 'POST') {
     }
 
     if (formData) {
-      const raw = formData.get('frage');
-      const parsed = questionSchema.safeParse(typeof raw === 'string' ? raw : undefined);
-      question = typeof raw === 'string' ? raw.slice(0, MAX_QUESTION_LENGTH) : '';
+      // Reihenfolge: 1. Frage prüfen. 2. Gültige Fragen zählen (höchstens 10 in 10
+      // Minuten). 3. Turnstile, aber VOR dem Tageslimit und vor Anthropic: Bots sollen
+      // weder das Tagesbudget verbrauchen noch Kosten bei Anthropic verursachen.
+      const result = checkQuestion(formData.get('frage'), () =>
+        assistantLimiter.allow(Astro.clientAddress),
+      );
+      // Die Frage bleibt in jedem Fehlerfall im Textfeld stehen.
+      question = result.question;
 
-      // Turnstile erst bei gültiger Frage, aber VOR dem Tageslimit und vor
-      // Anthropic: Bots sollen weder das Tagesbudget verbrauchen noch Kosten
-      // bei Anthropic verursachen.
       const turnstile =
-        turnstileEnabled && parsed.success
+        turnstileEnabled && result.status === 'ok'
           ? await verifyTurnstile(formData.get(TURNSTILE_RESPONSE_FIELD), {
               secret: TURNSTILE_SECRET_KEY ?? '',
               remoteIp: Astro.clientAddress,
@@ -69,23 +107,26 @@ if (Astro.request.method === 'POST') {
             })
           : { ok: true };
 
-      if (!parsed.success) {
+      if (result.status === 'invalid') {
         Astro.response.status = 400;
-        error = parsed.error.issues[0]?.message ?? 'Bitte prüfen Sie Ihre Frage.';
+        error = result.error;
+      } else if (result.status === 'limited') {
+        Astro.response.status = 429;
+        error =
+          'Sie haben in kurzer Zeit sehr viele Fragen gestellt. Ihre Frage ist noch da: Bitte senden Sie sie in einigen Minuten erneut.';
       } else if (!turnstile.ok) {
-        // Die Frage bleibt im Textfeld stehen (siehe `question` oben).
         Astro.response.status = 400;
         error =
           'Die Sicherheitsprüfung ist fehlgeschlagen oder abgelaufen. Bitte bestätigen Sie sie erneut und stellen Sie Ihre Frage noch einmal.';
       } else if (!assistantDailyBudget.take()) {
         Astro.response.status = 503;
-        error = `Der Assistent hat für heute genug Fragen beantwortet. Rufen Sie uns gern an: ${site.phone}`;
+        error =
+          'Der Assistent hat für heute genug Fragen beantwortet. Bitte versuchen Sie es morgen wieder oder schreiben Sie uns über das Kontaktformular.';
       } else {
-        question = parsed.data;
         const client = new Anthropic({ apiKey: ANTHROPIC_API_KEY });
-        const result = await askAssistant(question, client.beta.messages);
-        answer = result.answer;
-        if (result.status === 'error') Astro.response.status = 502;
+        const reply = await askAssistant(question, client.beta.messages);
+        answer = reply.answer;
+        if (reply.status === 'error') Astro.response.status = 502;
       }
     }
   }
@@ -94,27 +135,53 @@ if (Astro.request.method === 'POST') {
 
 <BaseLayout
   title="KI-Assistent"
-  description="Stellen Sie dem KI-Assistenten der Tischlerei Holzmann Ihre Fragen zu Möbeln nach Maß, Innenausbau und Reparaturen."
+  description={available
+    ? 'Demo-Projekt: Der KI-Assistent der erfundenen Tischlerei Holzmann beantwortet allgemeine Fragen. Preise und Zusagen kommen nur vom Menschen.'
+    : 'Demo-Projekt: ein KI-Assistent für eine erfundene Tischlerei. Er ist gebaut, aber noch nicht freigeschaltet. Preise und Zusagen kommen nur vom Menschen.'}
 >
   <div class="container seite">
     <div class="info">
-      <h1>Fragen Sie uns, rund um die Uhr</h1>
-      <p class="lead">
-        Unser digitaler Assistent beantwortet allgemeine Fragen zu unseren Leistungen. Für ein
-        Angebot sprechen Sie bitte mit uns persönlich.
-      </p>
-      {
-        !answer && (
-          <div class="examples">
-            <h2>Zum Beispiel</h2>
-            <ul>
-              {examples.map((example) => (
-                <li>{example}</li>
-              ))}
-            </ul>
-          </div>
-        )
-      }
+      {/* Überschrift und Einleitung sagen, was gerade stimmt: freigeschaltet oder nicht. */}
+      {available ? (
+        <>
+          <h1>Die KI antwortet. Zusagen macht ein Mensch.</h1>
+          <p class="lead">
+            Der Assistent beantwortet allgemeine Fragen zu unseren Leistungen. Preise, Termine und
+            alles Verbindliche kommen erst von einem Menschen.
+          </p>
+        </>
+      ) : (
+        <>
+          <h1>Gebaut, aber noch nicht freigeschaltet</h1>
+          <p class="lead">
+            Dieser Assistent soll allgemeine Fragen beantworten, auch nach Feierabend. Programm und
+            Schutz vor Missbrauch sind fertig, es fehlt noch der Zugang zum KI-Modell Claude.
+          </p>
+        </>
+      )}
+      {available && !answer && (
+        <div class="regeln">
+          <h2>Zum Beispiel</h2>
+          <ul>
+            {examples.map((example, i) => (
+              <li><a href={`/assistent?beispiel=${i + 1}#frage`}>{example}</a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {!available && (
+        <div class="regeln">
+          <h2>Drei feste Grenzen</h2>
+          <dl>
+            {grenzen.map((grenze) => (
+              <div>
+                <dt>{grenze.titel}</dt>
+                <dd>{grenze.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
     </div>
 
     <div class="rechts">
@@ -133,22 +200,36 @@ if (Astro.request.method === 'POST') {
         )
       }
 
-      {/* Solange kein API-Schlüssel hinterlegt ist: Was es noch nicht gibt, wird in einer
-          Zeichnung gestrichelt. Genauso sieht das Formular dann aus. */}
-      {
-        !available && !error && (
-          <div class="geplant">
-            <p class="stand">In Arbeit</p>
-            <p>
-              Der Assistent wird gerade eingerichtet und ist bald verfügbar. Bis dahin hilft Ihnen
-              ein Mensch: <a href="/kontakt">Anfrage schreiben</a> oder{' '}
-              <a href={site.phoneLink}>{site.phone}</a> anrufen.
-            </p>
-          </div>
-        )
-      }
+      {/* Solange kein API-Schlüssel hinterlegt ist: kein totes Formular, sondern ein
+          Beispiel. Die rote Schnittlinie zeigt, wo die KI aufhört und der Mensch anfängt. */}
+      {!available && (
+        <section class="beispiel" aria-labelledby="beispiel-titel">
+          {error && <p class="notice notice-error" role="alert">{error}</p>}
+          <h2 id="beispiel-titel">So soll es aussehen</h2>
+          <p class="stempel">Beispiel, von Hand geschrieben. Hier antwortet keine KI.</p>
+          {beispiel.map((paar) => (
+            <div class="paar">
+              <p class="frage">
+                <span class="who">Frage</span>
+                {paar.frage}
+              </p>
+              <p class="antwort">
+                <span class="who">Assistent</span>
+                {paar.antwort}
+              </p>
+            </div>
+          ))}
+          <p class="uebergabe"><span>Ab hier übernimmt ein Mensch</span></p>
+          <p class="mensch">
+            Er liest die Anfrage, kommt zum Aufmaß und schreibt das Angebot. Das Kontaktformular
+            ist schon in Betrieb.
+          </p>
+          <a class="button" href="/kontakt">Zum Kontaktformular</a>
+        </section>
+      )}
 
-      <form class:list={['ask', !available && 'gestrichelt']} method="post" action="/assistent#frage">
+      {available && (
+      <form class="ask" method="post" action="/assistent#frage">
         {error && <p class="notice notice-error" role="alert">{error}</p>}
 
         <label for="frage">{answer ? 'Weitere Frage' : 'Ihre Frage'}</label>
@@ -160,11 +241,10 @@ if (Astro.request.method === 'POST') {
           minlength="3"
           maxlength={MAX_QUESTION_LENGTH}
           placeholder="z. B. Restauriert ihr auch alte Türen?"
-          disabled={!available}
         >{answer ? '' : question}</textarea>
 
         {/* Spam-Schutz (Cloudflare Turnstile), wie im Kontaktformular. */}
-        {available && turnstileEnabled && (
+        {turnstileEnabled && (
           <div>
             <div
               class="cf-turnstile"
@@ -180,15 +260,15 @@ if (Astro.request.method === 'POST') {
             />
             <noscript>
               <p class="notice notice-info">
-                Der Spam-Schutz benötigt JavaScript. Sie erreichen uns auch
-                telefonisch unter {site.phone}.
+                Der Spam-Schutz benötigt JavaScript. Bitte schalten Sie es ein, um
+                eine Frage zu stellen.
               </p>
             </noscript>
           </div>
         )}
 
         <div class="form-footer">
-          <button class="button" type="submit" disabled={!available}>Frage stellen</button>
+          <button class="button" type="submit">Frage stellen</button>
           <span class="hint">Die Antwort dauert ein paar Sekunden.</span>
         </div>
 
@@ -200,6 +280,7 @@ if (Astro.request.method === 'POST') {
           <a href="/datenschutz">Datenschutzerklärung</a>.
         </p>
       </form>
+      )}
     </div>
   </div>
 </BaseLayout>
@@ -216,17 +297,25 @@ if (Astro.request.method === 'POST') {
   .lead {
     margin-block: 1.75rem 2.5rem;
   }
-  .examples h2 {
+  .regeln h2 {
     font-size: 1.5rem;
   }
-  .examples ul {
+  .regeln ul,
+  .regeln dl {
     margin-top: 0.9rem;
     border-top: 1.5px solid var(--tusche);
     list-style: none;
   }
-  .examples li {
-    padding-block: 0.8rem;
+  .regeln li,
+  .regeln dl div {
+    padding-block: 0.9rem;
     border-bottom: 1px solid var(--linie);
+  }
+  .regeln dt {
+    font-weight: 600;
+  }
+  .regeln dd {
+    color: var(--tusche-2);
   }
   .rechts {
     min-width: 0;
@@ -255,45 +344,52 @@ if (Astro.request.method === 'POST') {
     line-height: 1.1;
   }
 
-  /* Zustand "wird gerade eingerichtet" */
-  .geplant {
+  /* Noch nicht freigeschaltet: Beispielgespräch auf einem weißen Blatt */
+  .beispiel {
     padding: clamp(1.5rem, 3vw, 2.75rem);
-    background: var(--tusche);
-    color: var(--auf-dunkel);
+    background: var(--blatt);
+    border: 1.5px solid var(--tusche);
   }
-  .geplant p:last-child {
+  .beispiel h2 {
+    font-size: clamp(1.9rem, 3vw, 2.8rem);
+  }
+  .stempel {
+    margin: 0.5rem 0 1.75rem;
+    color: var(--rotstift);
+    font-weight: 600;
+  }
+  .paar {
+    margin-bottom: 1.75rem;
+  }
+  .paar p {
     margin: 0;
-    font-size: 1.25rem;
-    line-height: 1.5;
   }
-  .geplant a {
-    text-decoration-color: var(--eiche);
+  .paar .frage {
+    padding-bottom: 0.9rem;
   }
-  .geplant a:hover {
-    color: var(--eiche);
+  .paar .antwort {
+    padding: 1rem 1.25rem 1.1rem 2rem;
+    background:
+      linear-gradient(var(--papier), var(--papier)) 0.9rem 0 no-repeat,
+      var(--eiche) url('/bilder/eiche-1600.webp') center / 1400px;
   }
-  .geplant :focus-visible {
-    outline-color: var(--eiche);
+  /* Schnittlinie wie im Bild des Schranks auf der Startseite */
+  .uebergabe {
+    margin: 2.25rem calc(-1 * clamp(1.5rem, 3vw, 2.75rem)) 1.25rem;
+    padding-left: clamp(1.5rem, 3vw, 2.75rem);
+    background: linear-gradient(90deg, var(--rotstift) 60%, transparent 0) 0 50% / 14px 2px repeat-x;
   }
-  .stand {
-    margin-bottom: 0.75rem;
-    color: var(--eiche);
+  .uebergabe span {
+    display: inline-block;
+    padding: 0.45rem 0.65rem 0.4rem;
+    background: var(--rotstift);
+    color: #fff;
     font-family: var(--schrift-titel);
-    font-size: clamp(2.2rem, 4vw, 3.5rem);
-    line-height: 1;
+    font-size: clamp(1rem, 4.8vw, 1.25rem);
+    line-height: 1.2;
   }
-  .gestrichelt {
-    background: transparent;
-    border-style: dashed;
-    border-top: 0;
-    border-color: var(--tusche-2);
-  }
-  .gestrichelt textarea {
-    border-style: dashed;
-    border-color: var(--tusche-2);
-    background: transparent;
-    resize: none;
-    cursor: not-allowed;
+  .mensch {
+    margin-bottom: 1.5rem;
   }
 
   .chat {

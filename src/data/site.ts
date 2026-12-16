@@ -17,6 +17,15 @@ export const site = {
   openingHours: ['Mo–Fr: 8:00–17:00 Uhr', 'Sa: nach Vereinbarung'],
 } as const;
 
+// Wer wirklich hinter der Website steht. Wird im Kontaktformular, im Impressum und in
+// der Datenschutzerklärung genannt. Solange `email` leer ist, verweisen diese Seiten auf
+// das Kontaktformular, denn das kommt tatsächlich an. Steht hier eine Adresse,
+// erscheint sie überall automatisch (Leon entscheidet, welche öffentlich sein soll).
+export const betreiber = {
+  name: 'Leon Chayka',
+  email: '' as string,
+};
+
 export const navigation = [
   { href: '/', label: 'Start' },
   { href: '/leistungen', label: 'Leistungen' },
@@ -82,7 +91,7 @@ export const projects = [
   },
   {
     bild: 'tuer',
-    title: 'Altbau-Flügeltür restauriert',
+    title: 'Flügeltür im Altbaustil',
     place: 'Kreuzberg',
     wood: 'Kiefer, lackiert',
     masse: '1430 × 2515',

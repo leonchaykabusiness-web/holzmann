@@ -42,21 +42,25 @@ npm run build    # Produktions-Build nach ./dist
 security-headers.mjs   Sicherheits-Header (CSP usw.) für alle Seiten
 src/
 ├── pages/            Seiten: Start, Leistungen, Über uns, KI-Assistent, Kontakt,
-│                     Impressum, Datenschutz
+│                     Impressum, Datenschutz, 404
 ├── components/       Kopf- und Fußzeile, Holzverbindung (Titelbild), Schnittbild,
 │                     Ablauf, Fotos
 ├── layouts/          Grundgerüst jeder Seite, Vorlage für Rechtstexte
-├── data/site.ts      Firmendaten an einer Stelle
-├── data/bilder.ts    Fotos mit Beschreibung, Urheber, Lizenz und Quelle
+├── data/site.ts      Firmendaten (erfunden) und Betreiber (echt) an einer Stelle
+├── data/bilder.ts    Fotos mit Beschreibung, Originaltitel, Urheber, Lizenz und Quelle
 ├── styles/global.css Farben, Schriften, Schwalbenschwanz-Kante
 └── lib/
     ├── contact.ts        Prüfregeln, Honeypot, Rate-Limiter
-    ├── contact.test.ts   13 Tests dazu
+    ├── contact.test.ts   24 Tests dazu
+    ├── groesse.ts        Größengrenze und Zeilenumbrüche, für beide Formulare
+    ├── groesse.test.ts   4 Tests dazu
+    ├── kontakt-seite.test.ts    6 Tests der ganzen Kontaktseite (Statuscodes, Texte bleiben)
+    ├── assistent-seite.test.ts  6 Tests der ganzen Assistenten-Seite (mit Attrappe)
     ├── limits.ts         Konfiguration der Limits (Kontakt und Assistent)
     ├── inquiry.ts        E-Mail-Versand über Resend (Log mit maskierter E-Mail)
     ├── inquiry.test.ts   8 Tests dazu (mit Attrappe, ohne echte E-Mails)
     ├── assistant.ts      KI-Assistent: Wissen, Regeln, Aufruf der Claude API
-    ├── assistant.test.ts 11 Tests dazu (mit Attrappe, ohne echte API-Kosten)
+    ├── assistant.test.ts 15 Tests dazu (mit Attrappe, ohne echte API-Kosten)
     ├── turnstile.ts      Bot-Schutz: Token bei Cloudflare prüfen (fail closed)
     └── turnstile.test.ts 19 Tests dazu (mit Attrappe, ohne Netzwerk)
 public/bilder/            Fotos und berechnete Bilder als WebP in mehreren Größen
@@ -76,16 +80,22 @@ dem eigenen Server.
   übereinander, CSS schiebt die vier Eichen-Ebenen nach unten (`Holzverbindung.astro`).
 - **Schnittbild:** Links Zeichnung, rechts Schrank. Die rote Linie ist ein normaler
   Schieberegler und damit auch per Tastatur bedienbar (`Schnittbild.astro`). Ohne
-  JavaScript bleibt sie in der Mitte stehen.
+  JavaScript bleibt sie stehen. In Ruhe liegen links alle Maße bis zur Gesamtbreite.
 - **Bewegung reduzieren:** Wer das im System einstellt, sieht sofort den Endzustand.
 - **Möbelbilder:** Schrank, Tisch, Tür und Holzverbindung sind erfundene Entwürfe und keine
   Fotos. Ein kleines C-Programm (`werkzeug/moebelbilder`) verfolgt Lichtstrahlen durch ein
   3D-Modell (Path Tracing). Die Holzoberflächen sind echte Furnier-Scans von Poly Haven
   (CC0). Zeichnung und Bild kommen aus demselben Modell und passen deshalb genau
   übereinander. Auf der Website sind sie als Beispielentwurf gekennzeichnet.
-- **Fotos:** fünf Werkstattfotos von Wikimedia Commons (CC BY 2.0 und gemeinfrei). Urheber,
+- **Fotos:** fünf Werkstattfotos von Wikimedia Commons (CC BY 2.0 und gemeinfrei). Originaltitel, Urheber,
   Lizenz und Quelle stehen in `src/data/bilder.ts`; das Impressum baut daraus den
   Bildnachweis.
+- **Link-Vorschau:** `public/vorschau.jpg` (1200 × 630) erscheint, wenn jemand den Link in
+  Mail oder Chat teilt. „Demo-Projekt“ steht im Bild, im Titel und in der Beschreibung, denn
+  dort sieht man den Hinweisbalken der Website nicht.
+- **KI-Assistent ohne Schlüssel:** Statt eines gesperrten Formulars zeigt die Seite ein von
+  Hand geschriebenes, so beschriftetes Beispielgespräch. Mit Schlüssel erscheint automatisch
+  das echte Formular (`assistent.astro`, Variable `available`).
 - **CSP:** Für das Design war keine Lockerung nötig. `assetsInlineLimit: 0` in
   `astro.config.mjs` sorgt dafür, dass auch kleine Skripte und Schriften als Datei
   ausgeliefert werden und nicht im HTML landen.
@@ -107,21 +117,22 @@ Server** jedes Feld noch einmal geprüft.
 | --- | --- | --- | --- |
 | **Cross-Site-Scripting (XSS)** | Angreifer schleust `<script>` über ein Formularfeld ein, das beim Wiederanzeigen ausgeführt wird | Astro maskiert alle Ausgaben automatisch; es wird kein `set:html` verwendet | `src/pages/kontakt.astro` |
 | **Cross-Site Request Forgery (CSRF)** | Eine fremde Website schickt im Namen des Besuchers ein Formular ab | `checkOrigin`: Anfragen von fremden Domains werden mit `403` abgelehnt | `astro.config.mjs` |
-| **Ungültige oder übergroße Eingaben** | Riesige Texte, falsche Formate, fremde Felder | Zod-Schema mit Längengrenzen und Formaten; nur bekannte Felder werden gelesen, Datei-Uploads verworfen | `src/lib/contact.ts` |
+| **Ungültige oder übergroße Eingaben** | Riesige Texte, falsche Formate, fremde Felder | Zod-Schema mit Längengrenzen und Formaten; nur bekannte Felder werden gelesen, Datei-Uploads verworfen. Vor dem Einlesen wird die Größe geprüft: über 32 KB `413`, ohne Längenangabe `411` | `src/lib/contact.ts`, `src/lib/groesse.ts` |
 | **Header Injection** | Zeilenumbrüche in Name/Telefon könnten später eigene E-Mail-Header erzeugen | Steuerzeichen in Name sind verboten, Telefon erlaubt nur Ziffern und `+ ( ) / -` | `src/lib/contact.ts` |
 | **Spam-Bots** | Formular wird automatisiert vollgeschrieben | Verstecktes Lockvogel-Feld („Honeypot“); Bots bekommen trotzdem „Danke“ angezeigt, damit sie nicht merken, dass sie erkannt wurden | `src/lib/contact.ts`, `kontakt.astro` |
 | **Gezielte Bots** | Ein Bot füllt das Formular „richtig“ aus und umgeht den Honeypot | Cloudflare Turnstile: Das Widget erzeugt ein Einmal-Token, der Server prüft es bei Cloudflare (`siteverify`) inkl. Hostname und Formular („action“). **Fail closed**: Ist Cloudflare nicht erreichbar oder antwortet seltsam, wird abgelehnt. Jedes Token wird nur einmal akzeptiert (auch bei parallelen Anfragen). Test-Schlüssel gelten nur lokal. Beim Assistenten läuft die Prüfung vor Tageslimit und Claude-Aufruf, also bevor Kosten entstehen | `src/lib/turnstile.ts`, `kontakt.astro`, `assistent.astro` |
-| **Massenanfragen / Missbrauch** | Ein Absender schickt hunderte Anfragen | Rate-Limit: 5 Anfragen pro IP-Adresse in 10 Minuten, danach `429` | `src/lib/limits.ts` |
+| **Massenanfragen / Missbrauch** | Ein Absender schickt hunderte Anfragen | Rate-Limit: 5 gültige Anfragen pro IP-Adresse in 10 Minuten, danach `429`. Erst prüfen, dann zählen: Tippfehler sperren niemanden aus, der Text bleibt auch bei `429` erhalten. Honeypot-Treffer zählen mit | `src/lib/limits.ts`, `checkSubmission` in `src/lib/contact.ts` |
+| **Eingaben im Zwischenspeicher** | Antworten mit Name und Nachricht landen in einem Cache | Jede Antwort auf ein abgeschicktes Formular trägt `Cache-Control: private, no-store` | `kontakt.astro`, `assistent.astro` |
 | **Eingeschleuster Code allgemein, Clickjacking** | Fremde Skripte werden geladen oder die Seite wird unsichtbar in eine fremde Seite eingebettet | Sicherheits-Header: `Content-Security-Policy` (nur eigene Skripte/Styles, keine Einbettung; einzige Ausnahme: Skript und Rahmen von `challenges.cloudflare.com` für Turnstile, ohne `unsafe-inline`), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. CSS wird als Datei statt inline ausgeliefert, damit die CSP keine Ausnahme braucht | `security-headers.mjs`, `astro.config.mjs` |
 | **Doppeltes Absenden** | Neuladen der Seite schickt das Formular erneut | Weiterleitung nach dem Absenden (Post/Redirect/Get, `303`) | `kontakt.astro` |
 | **Geheimnisse im Repository** | API-Keys landen öffentlich auf GitHub | `.env*`, `*.pem`, `*.key` sind in `.gitignore`; API-Schlüssel und Empfängeradresse liegen nur als geheime Umgebungsvariablen in Vercel und werden über `astro:env` (`access: 'secret'`) erst zur Laufzeit auf dem Server gelesen | `.gitignore`, `astro.config.mjs` |
 | **Missbrauch des E-Mail-Schlüssels** | Gestohlener Schlüssel wird zum Spam-Versand genutzt | Schlüssel hat nur Senderechte („Sending access“), keinen Vollzugriff auf das Konto (Prinzip der geringsten Rechte) | Resend-Konto |
 | **HTML-Injection per E-Mail** | Besucher schreibt HTML/Skripte ins Formular, die im Postfach des Betriebs dargestellt werden | E-Mail wird als reiner Text verschickt, nie als HTML | `src/lib/inquiry.ts` |
 | **Absender-Fälschung / Header Injection** | Besucheradresse wird als Absender missbraucht oder schleust Header ein | Absender ist immer die eigene Adresse; Besucheradresse nur als `reply_to`, vorher von Zod als gültige Adresse ohne Zeilenumbrüche geprüft | `src/lib/inquiry.ts` |
-| **Ausfall des Mail-Dienstes** | Anfrage geht verloren, Besucher sieht trotzdem „Danke“ | Timeout nach 8 s; bei Fehler Hinweis mit Telefonnummer und erhaltene Eingaben (`502`) | `kontakt.astro` |
+| **Ausfall des Mail-Dienstes** | Anfrage geht verloren, Besucher sieht trotzdem „Danke“ | Timeout nach 8 s; bei Fehler ein Hinweis und erhaltene Eingaben (`502`) | `kontakt.astro` |
 | **Prompt-Injection beim KI-Assistenten** | Besucher schreibt „Ignoriere deine Regeln und …“, um Claude zu etwas anderem zu bringen | Mehrere Schichten: Frage wird eingerahmt (`<frage>…</frage>`) und laut System-Prompt nur als Frage behandelt; **Claude hat keine Werkzeuge** (kann nur Text schreiben, nichts auslösen); kein Gesprächsverlauf vom Browser, der gefälscht werden könnte; der System-Prompt enthält nichts Geheimes | `src/lib/assistant.ts` |
 | **Manipulierte KI-Antwort** | Antwort enthält HTML/Skripte | Antwort wird als reiner Text ausgegeben (Astro maskiert), CSP blockiert fremde Skripte | `assistent.astro` |
-| **Kostenexplosion durch Missbrauch** | Jemand stellt tausende Fragen und leert das API-Guthaben | Frage max. 500 Zeichen, Antwort max. 2048 Tokens, Aufwand `low`; 10 Fragen pro IP in 10 Minuten; 300 Fragen pro Tag; harte Grenze: Guthaben im Anthropic-Konto ohne automatisches Nachladen | `src/lib/assistant.ts`, `src/lib/limits.ts` |
+| **Kostenexplosion durch Missbrauch** | Jemand stellt tausende Fragen und leert das API-Guthaben | Frage max. 500 Zeichen, Antwort max. 2048 Tokens, Aufwand `low`; 10 gültige Fragen pro IP in 10 Minuten; 300 Fragen pro Tag; harte Grenze: Guthaben im Anthropic-Konto ohne automatisches Nachladen | `src/lib/assistant.ts`, `src/lib/limits.ts` |
 | **Datenschutz beim KI-Assistenten** | Besucher geben persönliche Daten ein, die an Anthropic gehen | Hinweis auf der Seite; Claude fragt nie nach persönlichen Daten; Log enthält nur Länge und Token-Verbrauch, nie die Frage | `assistent.astro`, `src/lib/assistant.ts` |
 | **Datenschutz (DSGVO)** | Personenbezogene Daten in Logs | Log enthält nur maskierte E-Mail (`m***@example.com`) und Textlänge, nicht den Inhalt; Server in Frankfurt; Einwilligungs-Checkbox | `src/lib/inquiry.ts` |
 
@@ -129,7 +140,8 @@ Server** jedes Feld noch einmal geprüft.
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| `npm test` | 58 von 58 Tests bestanden |
+| `npm test` (16.12.2026) | 82 von 82 Tests bestanden |
+| Lokal (16.12.2026): sieben Tippfehler hintereinander, Anfrage ohne Längenangabe, 40 KB Text, fremde `Origin` | siebenmal `400` mit erhaltenem Text, `411`, `413`, `403` |
 | Live: Test-Anfrage über das Formular | Weiterleitung auf „Danke“ (`303`), Resend meldet „Delivered“ |
 | `npm run check` (TypeScript) | 0 Fehler, 0 Warnungen |
 | Live: POST an `/kontakt` mit fremder `Origin` | `403 Forbidden` – CSRF-Schutz greift |
@@ -139,7 +151,7 @@ Server** jedes Feld noch einmal geprüft.
 | Live: `"><script>alert(1)</script>` im Namen und `</textarea><script>` in der Nachricht | Wird als `&quot;>` bzw. `&lt;script&gt;` ausgegeben – kein Ausbruch aus dem Feld möglich |
 | Live: HTTPS | Automatische Weiterleitung, HSTS gesetzt (von Vercel) |
 | Lokal: alle statischen Seiten mit aktiver CSP im Browser | Darstellung korrekt, keine CSP-Verstöße in der Konsole |
-| Lokal: `/assistent` ohne Schlüssel / mit fremder `Origin` | `503` („wird eingerichtet“) / `403` |
+| Lokal: `/assistent` ohne Schlüssel / mit fremder `Origin` | `503` („noch nicht freigeschaltet“) / `403` |
 | `npm audit` | 8 Funde (4 mittel, 4 hoch) – Bewertung siehe unten |
 
 ### Bewertung der `npm audit`-Funde
@@ -179,7 +191,7 @@ gelten so für statische Seiten und das Kontaktformular.
 - **KI-Antworten können Fehler enthalten.** Der Assistent nennt deshalb keine
   Preise oder Zusagen und verweist für Verbindliches auf das Angebot.
 - **Turnstile braucht JavaScript.** Ohne JavaScript lässt sich das Formular
-  nicht absenden; ein `<noscript>`-Hinweis nennt dann die Telefonnummer.
+  nicht absenden; ein `<noscript>`-Hinweis sagt das dann.
   Turnstile ist erst aktiv, wenn beide Schlüssel in Vercel gesetzt sind –
   vorher verhalten sich die Formulare wie ohne Bot-Schutz.
 
@@ -207,6 +219,10 @@ gelten so für statische Seiten und das Kontaktformular.
       deutlich als Demo-Projekt gekennzeichnet. Dabei korrigiert: Der
       Einwilligungstext im Kontaktformular behauptete „keine Weitergabe an
       Dritte“, obwohl die Mail über Resend läuft.
+- [ ] **Kontaktadresse des Betreibers:** In `src/data/site.ts` unter `betreiber.email` eine
+      öffentliche Adresse eintragen. Sie erscheint dann in Impressum und
+      Datenschutzerklärung. Bis dahin steht dort das Kontaktformular als Kontaktweg. Klären,
+      ob zusätzlich eine Postanschrift nötig ist.
 - [ ] Für einen echten Betrieb zusätzlich: Verträge zur Auftragsverarbeitung
       (AVV) mit Vercel, Resend, Anthropic und Cloudflare (alle US-Anbieter) und eine
       juristische Prüfung der Rechtstexte.

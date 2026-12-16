@@ -6,7 +6,8 @@ import { fotos, type FotoName } from '../data/bilder';
 interface Props {
   name: FotoName;
   sizes: string;
-  /** Nur für Bilder, die beim Öffnen sofort sichtbar sind. */
+  /** Nur für Bilder, die beim Öffnen sofort sichtbar sind. Schrift und Text laden trotzdem
+      zuerst: Auf dem Handy liegt das Foto unter dem Text. */
   sofort?: boolean;
   class?: string;
 }
@@ -25,5 +26,6 @@ const [breite, hoehe] = foto.verhaeltnis;
   height={hoehe}
   alt={foto.alt}
   loading={sofort ? 'eager' : 'lazy'}
+  fetchpriority={sofort ? 'low' : undefined}
   decoding="async"
 />

@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../data/site';
+import { betreiber, site } from '../data/site';
 import {
   HONEYPOT_FIELD,
-  validateContact,
+  checkSubmission,
   type ContactErrors,
   type ContactValues,
 } from '../lib/contact';
+import { bodySizeError } from '../lib/groesse';
 import { deliverInquiry } from '../lib/inquiry';
 import {
   RESEND_API_KEY,
@@ -35,10 +36,21 @@ const sent = Astro.url.searchParams.get('gesendet') === '1';
 const turnstileEnabled = isTurnstileEnabled(TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY);
 
 if (Astro.request.method === 'POST') {
-  if (!contactLimiter.allow(Astro.clientAddress)) {
-    Astro.response.status = 429;
+  // Die Antwort kann eingetippte Daten enthalten (Name, Nachricht). "private,
+  // no-store": Weder Browser noch Zwischenspeicher dürfen sie aufheben. Nur bei
+  // POST, denn die leere Seite (GET) enthält nichts Persönliches. Dort würde
+  // no-store nur schaden: Wer zur Datenschutzerklärung klickt und zurückgeht,
+  // fände sein halb ausgefülltes Formular leer vor.
+  Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+  // Größe immer zuerst prüfen, noch bevor etwas eingelesen wird.
+  const sizeError = bodySizeError(Astro.request.headers.get('content-length'));
+  if (sizeError) {
+    Astro.response.status = sizeError;
     formMessage =
-      'Sie haben in kurzer Zeit sehr viele Anfragen gesendet. Bitte versuchen Sie es in einigen Minuten erneut.';
+      sizeError === 413
+        ? 'Ihre Nachricht ist zu lang. Bitte kürzen Sie sie und senden Sie sie noch einmal.'
+        : 'Die Anfrage konnte nicht gelesen werden. Bitte versuchen Sie es erneut.';
   } else {
     let formData: FormData | null = null;
     try {
@@ -49,12 +61,13 @@ if (Astro.request.method === 'POST') {
     }
 
     if (formData) {
-      const result = validateContact(formData);
+      const result = checkSubmission(formData, () => contactLimiter.allow(Astro.clientAddress));
 
-      // Reihenfolge: 1. Honeypot und Eingaben prüfen (validateContact verschickt
-      // nichts). 2. Nur bei gültigen Eingaben Turnstile fragen – so sieht der
-      // Besucher Feldfehler sofort und verbraucht dafür keine Sicherheitsprüfung.
-      // 3. Erst nach bestandener Prüfung wird die Mail versendet.
+      // Reihenfolge: 1. Honeypot und Eingaben prüfen (verschickt nichts).
+      // 2. Gültige Anfragen zählen (höchstens 5 in 10 Minuten).
+      // 3. Erst dann Turnstile fragen: So sieht der Besucher Feldfehler sofort
+      // und verbraucht dafür keine Sicherheitsprüfung.
+      // 4. Nach bestandener Prüfung wird die Mail versendet.
       if (result.status === 'spam') {
         // Auch bei Spam zeigen wir "Danke", damit Bots nicht merken, dass sie
         // erkannt wurden. Weiterleitung nach dem Absenden (Post/Redirect/Get)
@@ -65,6 +78,12 @@ if (Astro.request.method === 'POST') {
         errors = result.errors;
         values = result.values;
         formMessage = 'Bitte prüfen Sie die markierten Felder.';
+      } else if (result.status === 'limited') {
+        // Eingaben behalten: Der Besucher wartet kurz und sendet noch einmal.
+        Astro.response.status = 429;
+        values = result.values;
+        formMessage =
+          'Sie haben in kurzer Zeit sehr viele Anfragen gesendet. Ihr Text ist noch da: Bitte senden Sie ihn in einigen Minuten erneut.';
       } else {
         const turnstile = turnstileEnabled
           ? await verifyTurnstile(formData.get(TURNSTILE_RESPONSE_FIELD), {
@@ -99,7 +118,8 @@ if (Astro.request.method === 'POST') {
             // Eingaben behalten, damit niemand alles neu tippen muss.
             Astro.response.status = 502;
             values = { ...result.data, privacy: 'on' };
-            formMessage = `Ihre Anfrage konnte gerade nicht versendet werden. Bitte versuchen Sie es später erneut oder rufen Sie uns an: ${site.phone}`;
+            formMessage =
+              'Ihre Anfrage konnte gerade nicht versendet werden. Ihr Text ist noch da: Bitte versuchen Sie es später erneut.';
           } else {
             return Astro.redirect('/kontakt?gesendet=1#formular', 303);
           }
@@ -117,7 +137,7 @@ const fieldIds = (field: keyof ContactErrors) => ({
 
 <BaseLayout
   title="Kontakt"
-  description="So erreichen Sie die Tischlerei Holzmann in Berlin-Kreuzberg: Adresse, Telefon, E-Mail und Öffnungszeiten."
+  description="Demo-Projekt: Kontaktseite der erfundenen Tischlerei Holzmann mit funktionierendem Formular. Nachrichten gehen an Leon Chayka."
 >
   <div class="container seite">
     <div class="info">
@@ -153,12 +173,18 @@ const fieldIds = (field: keyof ContactErrors) => ({
 
     <div class="formular" id="formular">
         <h2>Anfrage senden</h2>
+        {!sent && (
+          <p class="demo">
+            <strong>Demo:</strong> Das Formular funktioniert. Ihre Nachricht geht an {betreiber.name},
+            nicht an eine Tischlerei.
+          </p>
+        )}
 
         {
           sent ? (
             <p class="notice notice-success" role="status">
-              Vielen Dank für Ihre Anfrage! Wir melden uns innerhalb von zwei
-              Werktagen bei Ihnen.
+              Vielen Dank für Ihre Nachricht! Weil die Tischlerei erfunden ist,
+              ging sie an {betreiber.name}, den Entwickler dieser Demo.
             </p>
           ) : (
             <form method="post" action="/kontakt#formular" novalidate>
@@ -257,8 +283,8 @@ const fieldIds = (field: keyof ContactErrors) => ({
                 />
                 <label for="privacy">
                   Ich bin einverstanden, dass meine Angaben zur Bearbeitung meiner
-                  Anfrage verarbeitet und per E-Mail-Dienst (Resend) zugestellt
-                  werden. Sie werden nach Abschluss gelöscht. Mehr in der{' '}
+                  Anfrage verarbeitet und per E-Mail-Dienst (Resend) an {betreiber.name}{' '}
+                  zugestellt werden. Sie werden nach Abschluss gelöscht. Mehr in der{' '}
                   <a href="/datenschutz">Datenschutzerklärung</a>. *
                 </label>
                 {errors.privacy && <p class="field-error" id="privacy-fehler">{errors.privacy}</p>}
@@ -285,8 +311,8 @@ const fieldIds = (field: keyof ContactErrors) => ({
                   />
                   <noscript>
                     <p class="notice notice-info">
-                      Der Spam-Schutz dieses Formulars benötigt JavaScript. Sie
-                      erreichen uns auch telefonisch unter {site.phone}.
+                      Der Spam-Schutz dieses Formulars benötigt JavaScript. Bitte
+                      schalten Sie es ein, um die Nachricht zu senden.
                     </p>
                   </noscript>
                 </div>
@@ -331,8 +357,10 @@ const fieldIds = (field: keyof ContactErrors) => ({
     min-width: 0;
   }
   @media (max-width: 24rem) {
+    /* Sehr schmale Handys: Begriff über den Wert, sonst brechen lange Wörter mittendrin um */
     dl div {
-      grid-template-columns: 4.5rem 1fr;
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
     }
   }
   .gross {
@@ -355,8 +383,16 @@ const fieldIds = (field: keyof ContactErrors) => ({
     border: 1.5px solid var(--tusche);
   }
   .formular h2 {
-    margin-bottom: 1.75rem;
+    margin-bottom: 1rem;
     font-size: clamp(2rem, 3.2vw, 3rem);
+  }
+  .demo {
+    margin-bottom: 1.75rem;
+    color: var(--tusche-2);
+  }
+  .demo strong {
+    font-weight: 600;
+    color: var(--rotstift);
   }
   @media (max-width: 59.99rem) {
     .formular {
