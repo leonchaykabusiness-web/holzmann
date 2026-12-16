@@ -1,0 +1,5 @@
+# Alle dürfen alles lesen, auch KI-Dienste. Die Seiten tragen "noindex", denn der Betrieb ist
+# erfunden. Dieses noindex sieht eine Suchmaschine nur, wenn sie die Seite lesen darf.
+# Deshalb hier nichts sperren und keine Sitemap eintragen.
+User-agent: *
+Allow: /

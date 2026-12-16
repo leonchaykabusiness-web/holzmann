@@ -18,16 +18,16 @@ export const site = {
   openingHours: ['Mo–Fr: 8:00–17:00 Uhr', 'Sa: nach Vereinbarung'],
 } as const;
 
-// Wer wirklich hinter der Website steht. Wird im Kontaktformular, im Impressum und in
-// der Datenschutzerklärung genannt. Solange `email` leer ist, verlinken diese Seiten auf das
-// Impressum seiner eigenen Website. Das Kontaktformular allein genügt nicht: Es braucht eine
-// Einwilligung und für den Spam-Schutz JavaScript. Steht hier eine Adresse, erscheint sie
-// überall automatisch (Leon entscheidet, ob sie direkt hier stehen soll).
+// Wer wirklich hinter der Website steht. Im Gegensatz zu `site` sind diese Angaben echt: Sie
+// stehen genauso öffentlich im Impressum von leonchayka.de. Impressum, Datenschutzerklärung und
+// Kontaktformular lesen sie von hier, eine Änderung wirkt also überall.
 export const betreiber = {
   name: 'Leon Chayka',
-  email: '' as string,
-  impressum: 'https://leonchayka.de/impressum',
-};
+  website: 'https://leonchayka.de/',
+  strasse: 'Ollenhauerstraße 23',
+  ort: '13403 Berlin',
+  email: 'leonchayka@gmail.com',
+} as const;
 
 export const navigation = [
   { href: '/', label: 'Start' },

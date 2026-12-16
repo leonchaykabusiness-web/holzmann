@@ -7,17 +7,22 @@ const year = new Date().getFullYear();
 <footer class="fuss dunkel verzinkt">
   <div class="container">
     <p class="name">{site.name}</p>
+    {/* "Muster" steht direkt an den Angaben: So bleibt es dabei, auch wenn jemand nur diesen
+        Teil liest oder kopiert. */}
     <div class="spalten">
       <address>
         {site.address.street}<br />
-        {site.address.city}
+        {site.address.city}<br />
+        (Musteradresse)
       </address>
       <p>
         <span class="telefon">{site.phone}</span><br />
-        {site.email}
+        {site.email}<br />
+        (Musterkontakt)
       </p>
       <p>
         {site.openingHours.map((zeile) => <span class="zeile">{zeile}</span>)}
+        (Musterzeiten)
       </p>
       <nav aria-label="Seiten in der Fußzeile">
         <ul>
@@ -41,7 +46,7 @@ const year = new Date().getFullYear();
     </div>
     <p class="hinweis">
       © {year} Leon Chayka. {site.name} ist ein erfundener Betrieb. Adresse, Telefonnummer und
-      E-Mail-Adresse führen ins Leere.
+      E-Mail-Adresse führen ins Leere. <a href="/projekt">Über dieses Demo-Projekt</a>
     </p>
   </div>
 </footer>

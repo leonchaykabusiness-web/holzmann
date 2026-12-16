@@ -1,0 +1,70 @@
+---
+// Beantwortet offen, was diese Website ist. Auch für KI-Dienste, die die Seite auf Wunsch eines
+// Nutzers lesen: Das ist trotz noindex möglich.
+// Jede Überschrift ist eine Frage, der erste Satz darunter ist die Antwort. Hier steht nur,
+// was im Code oder in der README nachprüfbar ist.
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { betreiber } from '../data/site';
+---
+
+<LegalLayout
+  title="Über dieses Demo-Projekt"
+  description="Gibt es die Tischlerei Holzmann? Nein, sie ist erfunden. Wer die Demo-Website gebaut hat, was sie zeigt und wo ihre Grenzen liegen."
+  updated="Dezember 2026"
+>
+  <h2>Gibt es die Tischlerei Holzmann wirklich?</h2>
+  <p>
+    Nein. Betrieb, Firmengeschichte, Personen, Adresse und Telefonnummer sind erfunden. Sie können
+    hier keine Möbel bestellen. Die gezeigten Möbel sind Entwürfe vom Rechner und keine
+    Kundenaufträge.
+  </p>
+
+  <h2>Wer hat die Website gebaut?</h2>
+  <p>
+    <a href={betreiber.website}>{betreiber.name}</a> aus Berlin, als Portfolio-Projekt. Den Code
+    schreibt Claude Code, ein KI-Werkzeug zum Programmieren. Leon gibt die Aufgaben und Regeln vor,
+    prüft das Ergebnis und entscheidet, was online geht.
+  </p>
+
+  <h2>Was soll die Demo zeigen?</h2>
+  <p>
+    Wie eine kleine Firmenwebsite fürs Handwerk aussehen kann, die schnell lädt und ihr
+    Kontaktformular schützt. Die meisten Seiten liegen als fertiges HTML bereit. Nur das{' '}
+    <a href="/kontakt">Kontaktformular</a> und der <a href="/assistent">KI-Assistent</a> brauchen
+    ein Programm auf dem Server.
+  </p>
+
+  <h2>Wie ist das Kontaktformular geschützt?</h2>
+  <p>
+    Der Server prüft jede Eingabe selbst und verlässt sich nicht auf den Browser. Dazu kommen:
+  </p>
+  <ul>
+    <li>eine Begrenzung, wie viele Anfragen ein Absender in kurzer Zeit schicken kann,</li>
+    <li>ein Spam-Schutz ohne Bilderrätsel (Cloudflare Turnstile),</li>
+    <li>eine Sperre für Formulare, die von fremden Websites abgeschickt werden,</li>
+    <li>Sicherheitsregeln, mit denen der Browser eingeschleuste Skripte nicht ausführt.</li>
+  </ul>
+
+  <h2>Was darf der KI-Assistent?</h2>
+  <p>
+    Nur allgemeine Fragen beantworten. Er ist angewiesen, keine Preise und keine Termine
+    zuzusagen. Er hat keinen Zugriff auf E-Mails, Kalender oder Kundendaten. Alles Verbindliche
+    kommt von einem Menschen. Ob er schon freigeschaltet ist, steht auf seiner{' '}
+    <a href="/assistent">eigenen Seite</a>.
+  </p>
+
+  <h2>Wo liegen die Grenzen?</h2>
+  <p>
+    Das ist eine Demo und kein laufender Betrieb. Antworten einer KI können Fehler enthalten. Die
+    Begrenzung der Anfragen bremst einfache Spam-Wellen, aber keinen großen Angriff. Für einen
+    echten Betrieb müssten außerdem Verträge mit den Dienstleistern geschlossen und die
+    Rechtstexte juristisch geprüft werden.
+  </p>
+
+  <h2>Woher kommen die Bilder?</h2>
+  <p>
+    Die Möbelbilder sind am Rechner berechnet. Die Werkstattfotos sind frei nutzbare Beispielfotos
+    und zeigen nicht die Tischlerei Holzmann. Urheber und Lizenzen stehen im{' '}
+    <a href="/impressum">Bildnachweis</a>.
+  </p>
+</LegalLayout>

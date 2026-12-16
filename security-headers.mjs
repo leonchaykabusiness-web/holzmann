@@ -37,6 +37,9 @@ export const securityHeaders = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   // Kamera, Mikrofon, Standort und Zahlungen braucht die Seite nicht.
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  // Kein Schutz vor Angriffen, sondern vor Verwechslung: Der Betrieb ist erfunden und soll
+  // nicht in Suchmaschinen stehen. Der Header gilt auch für Bilder, das <meta> im HTML nicht.
+  'X-Robots-Tag': 'noindex',
 };
 
 export default function securityHeadersIntegration() {

@@ -42,7 +42,7 @@ npm run build    # Produktions-Build nach ./dist
 security-headers.mjs   Sicherheits-Header (CSP usw.) für alle Seiten
 src/
 ├── pages/            Seiten: Start, Leistungen, Über uns, KI-Assistent, Kontakt,
-│                     Impressum, Datenschutz, 404
+│                     Über dieses Demo-Projekt, Impressum, Datenschutz, 404
 ├── components/       Kopf- und Fußzeile, Holzverbindung (Titelbild), Schnittbild,
 │                     Ablauf, Fotos
 ├── layouts/          Grundgerüst jeder Seite, Vorlage für Rechtstexte
@@ -62,8 +62,10 @@ src/
     ├── inquiry.test.ts   8 Tests dazu (mit Attrappe, ohne echte E-Mails)
     ├── assistant.ts      KI-Assistent: Wissen, Regeln, Aufruf der Claude API
     ├── assistant.test.ts 15 Tests dazu (mit Attrappe, ohne echte API-Kosten)
+    ├── seo.test.ts       11 Tests: noindex, keine falschen Angaben, Titel, Überschriften, Links
     ├── turnstile.ts      Bot-Schutz: Token bei Cloudflare prüfen (fail closed)
     └── turnstile.test.ts 19 Tests dazu (mit Attrappe, ohne Netzwerk)
+public/robots.txt         Sperrt nichts, damit Suchmaschinen das noindex lesen können
 public/bilder/            Fotos und berechnete Bilder als AVIF und WebP in mehreren Größen
 werkzeug/avif.mjs         Erzeugt die AVIF-Fassungen aus den WebP-Dateien
 werkzeug/moebelbilder/    Programm, das Möbel und Holzverbindung berechnet
@@ -105,6 +107,25 @@ dem eigenen Server.
   `astro.config.mjs` sorgt dafür, dass auch kleine Skripte und Schriften als Datei
   ausgeliefert werden und nicht im HTML landen.
 
+## Suchmaschinen: bewusst nicht auffindbar
+
+Diese Demo soll in keiner Suchmaschine stehen. Ein erfundener Betrieb mit Adresse und
+Öffnungszeiten könnte dort wie ein echter aussehen. Gefunden werden soll
+https://leonchayka.de, dort stehen die Projekte mit Erklärung.
+
+- **`noindex` auf jeder Seite** (`BaseLayout.astro`), dazu der Header `X-Robots-Tag: noindex`
+  (`security-headers.mjs`). Der Header gilt auch für Bilder, das `<meta>` nicht.
+- **`robots.txt` sperrt nichts.** Das klingt verkehrt, ist aber nötig: Wer die Seite nicht lesen
+  darf, sieht auch das `noindex` nicht und kann die Adresse trotzdem in die Suche aufnehmen.
+- **Keine Sitemap, keine strukturierten Daten (JSON-LD).** Beides ist für Seiten gedacht, die
+  gefunden werden sollen.
+- **Preis dafür:** Lighthouse gibt bei SEO absichtlich keine 100 (gemessen: 66 bis 69). Der
+  einzige dauerhafte Abzug ist das `noindex`.
+- **Keine Angaben, die allein gelesen echt wirken:** kein Gründungsjahr, kein Meistertitel, keine
+  Handwerksrolle. Adresse, Telefon und Öffnungszeiten tragen direkt daneben das Wort „Muster“.
+  `noindex` ist nämlich keine Sperre: Ein KI-Dienst kann die Seite trotzdem lesen, wenn ein
+  Nutzer ihm den Link gibt. `seo.test.ts` prüft das bei jedem Testlauf.
+
 ## Sicherheitsprüfung
 
 Stand: **13.12.2026**. Geprüft wurden der Code und die Live-Seite.
@@ -145,7 +166,7 @@ Server** jedes Feld noch einmal geprüft.
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| `npm test` (16.12.2026) | 82 von 82 Tests bestanden |
+| `npm test` (16.12.2026) | 93 von 93 Tests bestanden |
 | Lokal (16.12.2026): sieben Tippfehler hintereinander, Anfrage ohne Längenangabe, 40 KB Text, fremde `Origin` | siebenmal `400` mit erhaltenem Text, `411`, `413`, `403` |
 | Live: Test-Anfrage über das Formular | Weiterleitung auf „Danke“ (`303`), Resend meldet „Delivered“ |
 | `npm run check` (TypeScript) | 0 Fehler, 0 Warnungen |
@@ -224,11 +245,8 @@ gelten so für statische Seiten und das Kontaktformular.
       deutlich als Demo-Projekt gekennzeichnet. Dabei korrigiert: Der
       Einwilligungstext im Kontaktformular behauptete „keine Weitergabe an
       Dritte“, obwohl die Mail über Resend läuft.
-- [ ] **Kontaktadresse des Betreibers:** In `src/data/site.ts` unter `betreiber.email` eine
-      öffentliche Adresse eintragen. Sie erscheint dann in Impressum und
-      Datenschutzerklärung. Bis dahin verlinken beide auf https://leonchayka.de/impressum, wo
-      Anschrift und E-Mail-Adresse stehen. Dieser Weg braucht weder JavaScript noch eine
-      Einwilligung. Entscheiden, ob beides direkt hier stehen soll.
+- [x] **Kontaktadresse des Betreibers:** Anschrift und E-Mail-Adresse stehen direkt in Impressum
+      und Datenschutzerklärung, gepflegt an einer Stelle (`betreiber` in `src/data/site.ts`).
 - [ ] **Vor dem Zusammenführen mit `main`:** In Vercel eine Vorschau (Preview) des Branches
       erzeugen und dort das Kontaktformular einmal mit ungültigen Eingaben abschicken, z. B.
       ohne Namen. Erwartet: `400` mit markierten Feldern. Käme `411`, würde Vercel die

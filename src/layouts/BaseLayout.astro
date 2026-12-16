@@ -3,7 +3,7 @@
 // Jede Seite übergibt Titel und Beschreibung; TypeScript prüft, dass beides da ist.
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../data/site';
+import { betreiber, site } from '../data/site';
 import '../styles/global.css';
 // Adressen der drei Schriften (gleiche Dateien wie in global.css)
 import schriftTitel from '@fontsource/gidole/files/gidole-latin-400-normal.woff2?url';
@@ -37,6 +37,10 @@ const vorschaubild = new URL('/vorschau.jpg', basis);
     <meta name="theme-color" content="#14202b" />
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
+    {/* Nicht in Suchmaschinen: Ein erfundener Betrieb mit Adresse und Öffnungszeiten soll dort
+        nicht wie ein echter aussehen. Gefunden werden soll leonchayka.de. Lighthouse zieht dafür
+        bei SEO absichtlich Punkte ab. Dasselbe steht als Header in security-headers.mjs. */}
+    <meta name="robots" content="noindex" />
     <link rel="canonical" href={adresse} />
     {/* Vorschau, wenn jemand den Link in Mail, Chat oder LinkedIn teilt */}
     <meta property="og:type" content="website" />
@@ -59,7 +63,8 @@ const vorschaubild = new URL('/vorschau.jpg', basis);
   <body>
     <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
     <p class="demo-zeile">
-      <strong>Demo-Projekt:</strong> Diese Tischlerei ist erfunden. Gebaut von Leon Chayka
+      <strong>Demo-Projekt:</strong> Diese Tischlerei ist erfunden. Gebaut von{' '}
+      <a href={betreiber.website}>{betreiber.name}</a>
     </p>
     <Header />
     <main id="inhalt">
@@ -82,5 +87,15 @@ const vorschaubild = new URL('/vorschau.jpg', basis);
   .demo-zeile strong {
     font-weight: 600;
     color: var(--eiche);
+  }
+  .demo-zeile a {
+    text-decoration-color: rgb(217 185 140 / 0.6);
+    text-decoration-thickness: 1px;
+  }
+  .demo-zeile a:hover {
+    color: var(--eiche);
+  }
+  .demo-zeile a:focus-visible {
+    outline-color: var(--eiche);
   }
 </style>

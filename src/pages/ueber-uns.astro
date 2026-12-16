@@ -2,6 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Foto from '../components/Foto.astro';
 import Abschluss from '../components/Abschluss.astro';
+import { projects } from '../data/site';
+
+// Maße des Beispielschranks: "Breite × Tiefe × Höhe" in Millimetern
+const schrankbreite = projects[0].masse.split(' ')[0];
 
 const values = [
   { title: 'Ehrliches Material', text: 'Massivholz, am liebsten aus der Region, statt Spanplatte mit Folie.' },
@@ -12,22 +16,27 @@ const values = [
 
 <BaseLayout
   title="Über uns"
-  description="Demo-Projekt: Die erfundene Tischlerei Holzmann ist ein Familienbetrieb in Berlin-Kreuzberg, seit 1987 mit Werkstatt im Hinterhof."
+  description="Demo-Projekt: So könnte sich ein Familienbetrieb aus Berlin-Kreuzberg vorstellen. Die Tischlerei Holzmann und ihre Geschichte sind erfunden."
 >
+  {/* Kein Gründungsjahr, kein Meistertitel, keine Mitarbeiterzahl: Solche Angaben sehen auch in
+      einer Demo wie Tatsachen aus. Dass die Geschichte erfunden ist, steht in der Überschrift. */}
   <section class="anfang">
     <div class="text">
-      <h1>Familienbetrieb seit 1987</h1>
+      <h1>Ein erfundener Familienbetrieb</h1>
       <p class="lead">
-        Die Tischlerei Holzmann ist ein Familienbetrieb in zweiter Generation. Unsere Werkstatt
-        liegt in einem Kreuzberger Hinterhof, mitten in der Stadt und nah an unseren Kundinnen und
-        Kunden.
+        Die Tischlerei Holzmann gibt es nicht. So könnte sich ein Familienbetrieb vorstellen, der
+        seine Werkstatt in einem Kreuzberger Hinterhof hat, mitten in der Stadt und nah an seinen
+        Kundinnen und Kunden.
       </p>
       <p>
-        Gegründet hat den Betrieb Werner Holzmann im Jahr 1987. Heute führt Tischlermeisterin Anna
-        Holzmann die Werkstatt. Unser Anspruch ist geblieben: ehrliches Handwerk, langlebige Möbel
-        und eine Beratung, die sich nach Ihren Wünschen richtet und nicht nach dem Katalog.
+        <strong>Beispieltext:</strong> Anna Holzmann führt die Werkstatt ihrer Familie. Ihr Anspruch:
+        ehrliches Handwerk, langlebige Möbel und eine Beratung, die sich nach Ihren Wünschen richtet
+        und nicht nach dem Katalog.
       </p>
-      <p>Wir bilden jedes Jahr aus, weil gutes Handwerk nur weiterlebt, wenn man es weitergibt.</p>
+      <p>
+        Bei einem echten Betrieb stünden hier seine eigene Geschichte, die Menschen in der Werkstatt
+        und ihre Ausbildung, mit echten Namen und Fotos.
+      </p>
     </div>
     <figure>
       <Foto name="werkraum" sizes="(min-width: 60rem) 45vw, 100vw" sofort />
@@ -35,12 +44,13 @@ const values = [
     </figure>
   </section>
 
-  {/* Zahlen als Maßkette: eine Linie, drei Maße, wie in der Zeichnung */}
-  <section class="masskette" aria-label="Der Betrieb in Zahlen">
+  {/* Zahlen als Maßkette: eine Linie, drei Maße, wie in der Zeichnung. Nur Zahlen, die stimmen:
+      über die Demo, nicht über den Betrieb. */}
+  <section class="masskette" aria-label="Das Demo-Projekt in Zahlen">
     <dl class="container">
-      <div><dt>gegründet in Kreuzberg</dt><dd>1987</dd></div>
-      <div><dt>Tischlerinnen und Tischler</dt><dd>6</dd></div>
-      <div><dt>Auszubildende pro Jahr</dt><dd>2</dd></div>
+      <div><dt>Millimeter breit ist der Beispielschrank</dt><dd>{schrankbreite}</dd></div>
+      <div><dt>Möbelentwürfe vom Rechner</dt><dd>{projects.length}</dd></div>
+      <div><dt>echte Kundenaufträge</dt><dd>0</dd></div>
     </dl>
   </section>
 
