@@ -1,6 +1,9 @@
 ---
 // Berechnetes Bild eines Beispielmöbels oder die passende Strichzeichnung.
 // Beide stammen aus demselben 3D-Modell und liegen deshalb genau übereinander.
+// AVIF und WebP wie in Foto.astro.
+import { alsAvif } from '../data/bilder';
+
 interface Props {
   name: 'schrank' | 'tisch' | 'tuer';
   alt: string;
@@ -18,16 +21,22 @@ const groessen = {
   tuer: { breiten: [700, 1300], breite: 1300, hoehe: 1625 },
 }[name];
 const datei = strich ? `${name}-strich` : name;
+const srcset = skizze
+  ? undefined
+  : groessen.breiten.map((b) => `/bilder/${datei}-${b}.webp ${b}w`).join(', ');
 ---
 
-<img
-  class:list={[klasse]}
-  src={skizze ? `/bilder/${name}-skizze.webp` : `/bilder/${datei}-${groessen.breiten[0]}.webp`}
-  srcset={skizze ? undefined : groessen.breiten.map((b) => `/bilder/${datei}-${b}.webp ${b}w`).join(', ')}
-  sizes={sizes}
-  width={groessen.breite}
-  height={groessen.hoehe}
-  alt={alt}
-  loading="lazy"
-  decoding="async"
-/>
+<picture>
+  {srcset && <source type="image/avif" srcset={alsAvif(srcset)} sizes={sizes} />}
+  <img
+    class:list={[klasse]}
+    src={skizze ? `/bilder/${name}-skizze.webp` : `/bilder/${datei}-${groessen.breiten[0]}.webp`}
+    srcset={srcset}
+    sizes={sizes}
+    width={groessen.breite}
+    height={groessen.hoehe}
+    alt={alt}
+    loading="lazy"
+    decoding="async"
+  />
+</picture>

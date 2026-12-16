@@ -31,8 +31,19 @@
   --rand: clamp(1rem, 4.5vw, 5rem);
   --breite: 92rem;
   --abstand: clamp(4rem, 9vw, 8.5rem);
+  /* Furnier für alle Holzflächen. AVIF weiter unten, wenn der Browser es kann. */
+  --furnier: url('/bilder/eiche-1600.webp');
   /* Höhe der Schwalbenschwänze an den Abschnittskanten */
   --zinken: clamp(1.1rem, 2.2vw, 1.9rem);
+}
+
+@supports (background: image-set(url('/a.avif') type('image/avif'))) {
+  :root {
+    --furnier: image-set(
+      url('/bilder/eiche-1600.avif') type('image/avif'),
+      url('/bilder/eiche-1600.webp') type('image/webp')
+    );
+  }
 }
 
 *,
@@ -97,11 +108,6 @@ a:hover {
   color: var(--rotstift);
 }
 
-/* Telefonnummern nie umbrechen */
-a[href^='tel:'] {
-  white-space: nowrap;
-}
-
 img,
 svg {
   display: block;
@@ -110,6 +116,12 @@ svg {
 
 img {
   height: auto;
+}
+
+/* <picture> wählt nur das Dateiformat. Fürs Layout soll es nicht da sein, damit Größen und
+   Raster weiter direkt am <img> hängen. */
+picture {
+  display: contents;
 }
 
 ul,

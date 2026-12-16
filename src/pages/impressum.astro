@@ -19,7 +19,9 @@ import { fotos, holzscans, holzscanUrheber } from '../data/bilder';
         </>
       ) : (
         <>
-          Nachrichten über das <a href="/kontakt#formular">Kontaktformular</a> gehen direkt an ihn.
+          <a href={betreiber.impressum}>Anschrift und E-Mail-Adresse von {betreiber.name}</a> stehen
+          im Impressum seiner eigenen Website. Nachrichten über das{' '}
+          <a href="/kontakt#formular">Kontaktformular</a> gehen ebenfalls direkt an ihn.
         </>
       )
     }
@@ -43,7 +45,7 @@ import { fotos, holzscans, holzscanUrheber } from '../data/bilder';
 
   <p>
     Telefon: {site.phone}<br />
-    E-Mail: <a href={`mailto:${site.email}`}>{site.email}</a>
+    E-Mail: {site.email}
   </p>
 
   <p>

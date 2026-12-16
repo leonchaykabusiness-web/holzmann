@@ -71,7 +71,9 @@ if (Astro.request.method === 'POST') {
     Astro.response.status = sizeError;
     error =
       sizeError === 413
-        ? `Bitte fassen Sie sich kürzer (höchstens ${MAX_QUESTION_LENGTH} Zeichen).`
+        ? // Ehrlich sagen, dass der Text weg ist: Bei 413 liest der Server nichts ein, also kann
+          // er auch nichts ins Feld zurückschreiben. Der Browser hat ihn meist noch.
+          `Ihre Frage war zu groß und wurde nicht eingelesen. Gehen Sie mit der Zurück-Taste Ihres Browsers zu Ihrem Text und kürzen Sie ihn auf höchstens ${MAX_QUESTION_LENGTH} Zeichen.`
         : 'Die Anfrage konnte nicht gelesen werden.';
   } else if (!available) {
     Astro.response.status = 503;
@@ -141,18 +143,17 @@ if (Astro.request.method === 'POST') {
 >
   <div class="container seite">
     <div class="info">
-      {/* Überschrift und Einleitung sagen, was gerade stimmt: freigeschaltet oder nicht. */}
+      {/* Die Überschrift nennt die Idee, sie gilt immer. Ob der Assistent schon läuft, steht
+          direkt darunter als Stempel: Niemand soll die Idee für ein laufendes Angebot halten. */}
+      <h1>Die KI antwortet. Zusagen macht ein Mensch.</h1>
       {available ? (
-        <>
-          <h1>Die KI antwortet. Zusagen macht ein Mensch.</h1>
           <p class="lead">
             Der Assistent beantwortet allgemeine Fragen zu unseren Leistungen. Preise, Termine und
             alles Verbindliche kommen erst von einem Menschen.
           </p>
-        </>
       ) : (
         <>
-          <h1>Gebaut, aber noch nicht freigeschaltet</h1>
+          <p class="stand">Gebaut, noch nicht freigeschaltet</p>
           <p class="lead">
             Dieser Assistent soll allgemeine Fragen beantworten, auch nach Feierabend. Programm und
             Schutz vor Missbrauch sind fertig, es fehlt noch der Zugang zum KI-Modell Claude.
@@ -297,6 +298,20 @@ if (Astro.request.method === 'POST') {
   .lead {
     margin-block: 1.75rem 2.5rem;
   }
+  /* Stand der Dinge, gestempelt wie ein Vermerk auf der Werkstattzeichnung */
+  .stand {
+    width: fit-content;
+    margin: 1.75rem 0 0;
+    padding: 0.5rem 0.85rem 0.4rem;
+    border: 2px solid var(--rotstift);
+    color: var(--rotstift);
+    font-family: var(--schrift-titel);
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    line-height: 1.2;
+  }
+  .stand + .lead {
+    margin-top: 1.25rem;
+  }
   .regeln h2 {
     font-size: 1.5rem;
   }
@@ -371,7 +386,7 @@ if (Astro.request.method === 'POST') {
     padding: 1rem 1.25rem 1.1rem 2rem;
     background:
       linear-gradient(var(--papier), var(--papier)) 0.9rem 0 no-repeat,
-      var(--eiche) url('/bilder/eiche-1600.webp') center / 1400px;
+      var(--eiche) var(--furnier) center / 1400px;
   }
   /* Schnittlinie wie im Bild des Schranks auf der Startseite */
   .uebergabe {
@@ -407,7 +422,7 @@ if (Astro.request.method === 'POST') {
     /* weißes Blatt auf einer Eichenleiste: links bleibt ein Streifen Holz sichtbar */
     background:
       linear-gradient(var(--blatt), var(--blatt)) 1.25rem 0 no-repeat,
-      var(--eiche) url('/bilder/eiche-1600.webp') center / 1400px;
+      var(--eiche) var(--furnier) center / 1400px;
   }
   .who {
     display: block;

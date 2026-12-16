@@ -59,7 +59,7 @@ describe('Assistent ohne Schlüssel', () => {
 
   it('verspricht keine Antworten und kennzeichnet das Beispiel', async () => {
     const html = await laden();
-    expect(html).toContain('noch nicht freigeschaltet');
+    expect(html).toContain('Gebaut, noch nicht freigeschaltet');
     expect(html).toContain('Beispiel, von Hand geschrieben');
     expect(html).not.toContain('<textarea');
   });
@@ -89,7 +89,9 @@ describe('Assistent mit Schlüssel', () => {
 
   it('411 ohne Größenangabe, 413 bei zu viel Text', async () => {
     expect((await fragen('Welche Holzarten?', { 'content-length': '' })).status).toBe(411);
-    expect((await fragen('Welche Holzarten?', { 'content-length': '40000' })).status).toBe(413);
+    const zuGross = await fragen('Welche Holzarten?', { 'content-length': '40000' });
+    expect(zuGross.status).toBe(413);
+    expect(zuGross.html).toContain('wurde nicht eingelesen');
     expect(askAssistant).not.toHaveBeenCalled();
   });
 

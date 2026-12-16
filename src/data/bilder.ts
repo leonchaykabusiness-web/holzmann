@@ -60,6 +60,9 @@ export const fotos = {
   },
 } as const;
 
+/** Gleiche Bilder als AVIF (erzeugt von werkzeug/avif.mjs): kleiner bei gleicher Qualität */
+export const alsAvif = (srcset: string) => srcset.replaceAll('.webp', '.avif');
+
 export type FotoName = keyof typeof fotos;
 
 // Gescannte Furniere. Sie stecken in den berechneten Bildern (Holzverbindung, Möbel)

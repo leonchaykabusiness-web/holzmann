@@ -49,7 +49,9 @@ if (Astro.request.method === 'POST') {
     Astro.response.status = sizeError;
     formMessage =
       sizeError === 413
-        ? 'Ihre Nachricht ist zu lang. Bitte kürzen Sie sie und senden Sie sie noch einmal.'
+        ? // Ehrlich sagen, dass der Text weg ist: Bei 413 liest der Server nichts ein, also kann
+          // er auch nichts ins Formular zurückschreiben. Der Browser hat ihn meist noch.
+          'Ihre Anfrage war zu groß und wurde nicht eingelesen. Gehen Sie mit der Zurück-Taste Ihres Browsers zu Ihrem Text und kürzen Sie die Nachricht auf höchstens 2000 Zeichen.'
         : 'Die Anfrage konnte nicht gelesen werden. Bitte versuchen Sie es erneut.';
   } else {
     let formData: FormData | null = null;
@@ -143,17 +145,16 @@ const fieldIds = (field: keyof ContactErrors) => ({
     <div class="info">
       <h1>Wir freuen uns auf Ihr Projekt</h1>
       <p class="lead">
-        Rufen Sie an, schreiben Sie uns oder kommen Sie in der Werkstatt vorbei. Für ein Aufmaß
-        vereinbaren wir gern einen Termin bei Ihnen.
+        Schreiben Sie uns, was Sie vorhaben. Für das Aufmaß kommen wir dann zu Ihnen.
       </p>
       <dl>
         <div>
           <dt>Telefon</dt>
-          <dd class="gross"><a href={site.phoneLink}>{site.phone}</a></dd>
+          <dd class="gross">{site.phone}</dd>
         </div>
         <div>
           <dt>E-Mail</dt>
-          <dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
+          <dd>{site.email}</dd>
         </div>
         <div>
           <dt>Werkstatt</dt>
@@ -169,6 +170,10 @@ const fieldIds = (field: keyof ContactErrors) => ({
           <dd>{site.openingHours.map((line) => <span class="zeile">{line}</span>)}</dd>
         </div>
       </dl>
+      <p class="muster">
+        <strong>Musterangaben:</strong> Unter dieser Telefonnummer, E-Mail-Adresse und Anschrift ist
+        niemand erreichbar. Nur das Formular kommt wirklich an.
+      </p>
     </div>
 
     <div class="formular" id="formular">
@@ -363,7 +368,16 @@ const fieldIds = (field: keyof ContactErrors) => ({
       gap: 0.1rem;
     }
   }
+  .muster {
+    margin: 1.25rem 0 0;
+    color: var(--tusche-2);
+  }
+  .muster strong {
+    font-weight: 600;
+    color: var(--rotstift);
+  }
   .gross {
+    white-space: nowrap; /* Telefonnummer nie umbrechen */
     font-family: var(--schrift-titel);
     font-size: clamp(1.7rem, 2.8vw, 2.5rem);
     line-height: 1.1;

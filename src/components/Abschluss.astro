@@ -17,7 +17,8 @@ const { titel = 'Sie haben eine Idee?' } = Astro.props;
       <p class="lead">Erzählen Sie uns davon. Ein paar Sätze und ungefähre Maße genügen für den Anfang.</p>
       <div class="aktionen">
         <a class="button" href="/kontakt">Projekt anfragen</a>
-        <a class="telefon" href={site.phoneLink}>{site.phone}</a>
+        {/* Nur Text, kein Link: Unter der Nummer ist niemand erreichbar. */}
+        <p class="telefon">{site.phone} <span>(Musternummer)</span></p>
       </div>
     </div>
   </div>
@@ -26,7 +27,7 @@ const { titel = 'Sie haben eine Idee?' } = Astro.props;
 <style>
   .abschluss {
     padding-block: clamp(3.5rem, 8vw, 7.5rem) calc(clamp(3.5rem, 8vw, 7.5rem) + var(--zinken));
-    background: var(--holzton) url('/bilder/eiche-1600.webp') center / 1600px;
+    background: var(--holzton) var(--furnier) center / 1600px;
     background-blend-mode: multiply;
   }
   .container {
@@ -42,13 +43,14 @@ const { titel = 'Sie haben eine Idee?' } = Astro.props;
     margin-bottom: 1.75rem;
   }
   .telefon {
+    margin: 0;
     font-family: var(--schrift-titel);
     font-size: 1.5rem;
-    text-decoration-color: var(--tusche);
+    line-height: 1.2;
   }
-  .telefon:hover {
-    color: inherit;
-    text-decoration-thickness: 4px;
+  .telefon span {
+    font-family: var(--schrift-text);
+    font-size: 1rem;
   }
   @media (min-width: 60rem) {
     .container {

@@ -32,7 +32,9 @@ import { betreiber } from '../data/site';
         </>
       ) : (
         <>
-          Sie erreichen ihn über das <a href="/kontakt#formular">Kontaktformular</a>.
+          <a href={betreiber.impressum}>Anschrift und E-Mail-Adresse von {betreiber.name}</a> stehen
+          im Impressum seiner eigenen Website. Sie können ihm auch über das{' '}
+          <a href="/kontakt#formular">Kontaktformular</a> schreiben.
         </>
       )
     }
@@ -131,7 +133,7 @@ import { betreiber } from '../data/site';
 
   <h2>6. Ihre Rechte</h2>
   <p>
-    Für alle Anliegen genügt eine Nachricht an {betreiber.name},{' '}
+    Für alle Anliegen genügt eine formlose Nachricht an {betreiber.name}{' '}
     {
       betreiber.email ? (
         <>
@@ -139,10 +141,14 @@ import { betreiber } from '../data/site';
         </>
       ) : (
         <>
-          zum Beispiel über das <a href="/kontakt#formular">Kontaktformular</a>.
+          per E-Mail oder Post:{' '}
+          <a href={betreiber.impressum}>Anschrift und E-Mail-Adresse von {betreiber.name}</a>. Das
+          Kontaktformular müssen Sie dafür nicht benutzen.
         </>
       )
-    }{' '}
+    }
+  </p>
+  <p>
     Sie haben das Recht auf
   </p>
   <ul>

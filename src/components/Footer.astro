@@ -13,8 +13,8 @@ const year = new Date().getFullYear();
         {site.address.city}
       </address>
       <p>
-        <a href={site.phoneLink}>{site.phone}</a><br />
-        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <span class="telefon">{site.phone}</span><br />
+        {site.email}
       </p>
       <p>
         {site.openingHours.map((zeile) => <span class="zeile">{zeile}</span>)}
@@ -40,8 +40,8 @@ const year = new Date().getFullYear();
       </nav>
     </div>
     <p class="hinweis">
-      © {year} Leon Chayka. {site.name} ist ein erfundener Betrieb, Adresse und Telefonnummer führen
-      ins Leere.
+      © {year} Leon Chayka. {site.name} ist ein erfundener Betrieb. Adresse, Telefonnummer und
+      E-Mail-Adresse führen ins Leere.
     </p>
   </div>
 </footer>
@@ -70,6 +70,9 @@ const year = new Date().getFullYear();
   }
   .zeile {
     display: block;
+  }
+  .telefon {
+    white-space: nowrap;
   }
   a {
     text-decoration-color: rgb(217 185 140 / 0.6);

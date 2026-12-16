@@ -1,4 +1,6 @@
 ---
+import { alsAvif } from '../data/bilder';
+
 // Titelbild: eine offene Schwalbenschwanzverbindung, die sich beim Laden einmal schließt.
 //
 // Wie das ohne Video und ohne JavaScript geht: Das Bild besteht aus neun Ebenen mit
@@ -30,13 +32,21 @@ const quelle = (name: string) => ({
 ---
 
 <div class="verbindung">
-  {ebenen.map((e) => <img class:list={['ebene', e.eiche && 'eiche']} {...quelle(`zinken-${e.nr}`)} alt="" />)}
-  <img
-    class="fertig"
-    {...quelle('zinken-zu')}
-    alt="Computerbild: Eckverbindung aus zwei Brettern: Die Schwalbenschwänze des hellen Eichenbretts greifen in die Zinken des dunklen Nussbaumbretts"
-    fetchpriority="low"
-  />
+  {ebenen.map((e) => (
+    <picture>
+      <source type="image/avif" srcset={alsAvif(quelle(`zinken-${e.nr}`).srcset)} {sizes} />
+      <img class:list={['ebene', e.eiche && 'eiche']} {...quelle(`zinken-${e.nr}`)} alt="" />
+    </picture>
+  ))}
+  <picture>
+    <source type="image/avif" srcset={alsAvif(quelle('zinken-zu').srcset)} {sizes} />
+    <img
+      class="fertig"
+      {...quelle('zinken-zu')}
+      alt="Computerbild: Eckverbindung aus zwei Brettern: Die Schwalbenschwänze des hellen Eichenbretts greifen in die Zinken des dunklen Nussbaumbretts"
+      fetchpriority="low"
+    />
+  </picture>
   {/* fetchpriority="low" oben: Das fertige Bild erscheint erst nach 1,75 Sekunden. Die Ebenen
       sieht man sofort, sie sollen zuerst laden. */}
   {/* Bemaßung in denselben Koordinaten wie das Bild (2000 × 2000). */}

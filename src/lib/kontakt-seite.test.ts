@@ -90,6 +90,7 @@ describe('Kontaktseite', () => {
     const zuGross = await senden(gueltig, { 'content-length': '40000' });
     expect(ohne.antwort.status).toBe(411);
     expect(zuGross.antwort.status).toBe(413);
+    expect(zuGross.html).toContain('wurde nicht eingelesen');
     for (const { antwort, gelesen } of [ohne, zuGross]) {
       expect(antwort.headers.get('cache-control')).toBe('private, no-store');
       expect(gelesen).not.toHaveBeenCalled();

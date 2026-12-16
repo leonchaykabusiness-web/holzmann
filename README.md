@@ -48,6 +48,7 @@ src/
 ├── layouts/          Grundgerüst jeder Seite, Vorlage für Rechtstexte
 ├── data/site.ts      Firmendaten (erfunden) und Betreiber (echt) an einer Stelle
 ├── data/bilder.ts    Fotos mit Beschreibung, Originaltitel, Urheber, Lizenz und Quelle
+├── scripts/schnittbild.js  Bewegt die rote Linie im Schnittbild (einziges eigenes Skript)
 ├── styles/global.css Farben, Schriften, Schwalbenschwanz-Kante
 └── lib/
     ├── contact.ts        Prüfregeln, Honeypot, Rate-Limiter
@@ -63,7 +64,8 @@ src/
     ├── assistant.test.ts 15 Tests dazu (mit Attrappe, ohne echte API-Kosten)
     ├── turnstile.ts      Bot-Schutz: Token bei Cloudflare prüfen (fail closed)
     └── turnstile.test.ts 19 Tests dazu (mit Attrappe, ohne Netzwerk)
-public/bilder/            Fotos und berechnete Bilder als WebP in mehreren Größen
+public/bilder/            Fotos und berechnete Bilder als AVIF und WebP in mehreren Größen
+werkzeug/avif.mjs         Erzeugt die AVIF-Fassungen aus den WebP-Dateien
 werkzeug/moebelbilder/    Programm, das Möbel und Holzverbindung berechnet
 ```
 
@@ -90,6 +92,9 @@ dem eigenen Server.
 - **Fotos:** fünf Werkstattfotos von Wikimedia Commons (CC BY 2.0 und gemeinfrei). Originaltitel, Urheber,
   Lizenz und Quelle stehen in `src/data/bilder.ts`; das Impressum baut daraus den
   Bildnachweis.
+- **Ladezeit:** Bilder kommen als AVIF, ältere Browser bekommen WebP (`<picture>`). Alle drei
+  Schriften werden vorgeladen, weil sie auf jeder Seite ganz oben stehen. Das Skript des
+  Schnittbilds lädt mit niedriger Priorität, denn es wird erst weiter unten gebraucht.
 - **Link-Vorschau:** `public/vorschau.jpg` (1200 × 630) erscheint, wenn jemand den Link in
   Mail oder Chat teilt. „Demo-Projekt“ steht im Bild, im Titel und in der Beschreibung, denn
   dort sieht man den Hinweisbalken der Website nicht.
@@ -221,8 +226,15 @@ gelten so für statische Seiten und das Kontaktformular.
       Dritte“, obwohl die Mail über Resend läuft.
 - [ ] **Kontaktadresse des Betreibers:** In `src/data/site.ts` unter `betreiber.email` eine
       öffentliche Adresse eintragen. Sie erscheint dann in Impressum und
-      Datenschutzerklärung. Bis dahin steht dort das Kontaktformular als Kontaktweg. Klären,
-      ob zusätzlich eine Postanschrift nötig ist.
+      Datenschutzerklärung. Bis dahin verlinken beide auf https://leonchayka.de/impressum, wo
+      Anschrift und E-Mail-Adresse stehen. Dieser Weg braucht weder JavaScript noch eine
+      Einwilligung. Entscheiden, ob beides direkt hier stehen soll.
+- [ ] **Vor dem Zusammenführen mit `main`:** In Vercel eine Vorschau (Preview) des Branches
+      erzeugen und dort das Kontaktformular einmal mit ungültigen Eingaben abschicken, z. B.
+      ohne Namen. Erwartet: `400` mit markierten Feldern. Käme `411`, würde Vercel die
+      Längenangabe (`Content-Length`) nicht bis zur Server-Funktion durchreichen. Dann würde
+      `src/lib/groesse.ts` jede Anfrage ablehnen, auch echte. Lokal lässt sich das nicht
+      prüfen, denn dort fehlt Vercels Netzwerk davor.
 - [ ] Für einen echten Betrieb zusätzlich: Verträge zur Auftragsverarbeitung
       (AVV) mit Vercel, Resend, Anthropic und Cloudflare (alle US-Anbieter) und eine
       juristische Prüfung der Rechtstexte.

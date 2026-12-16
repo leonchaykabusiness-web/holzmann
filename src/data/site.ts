@@ -12,18 +12,21 @@ export const site = {
   email: 'kontakt@holzmann.example',
   // Rufnummern 030 23125 000 bis 999 hält die Bundesnetzagentur für erfundene
   // Figuren frei. Hier kann also niemand aus Versehen einen echten Anschluss wählen.
+  // Telefon und E-Mail stehen überall nur als Text: Ein Link würde eine Verbindung
+  // versprechen, die es nicht gibt.
   phone: '030 23125 012',
-  phoneLink: 'tel:+493023125012',
   openingHours: ['Mo–Fr: 8:00–17:00 Uhr', 'Sa: nach Vereinbarung'],
 } as const;
 
 // Wer wirklich hinter der Website steht. Wird im Kontaktformular, im Impressum und in
-// der Datenschutzerklärung genannt. Solange `email` leer ist, verweisen diese Seiten auf
-// das Kontaktformular, denn das kommt tatsächlich an. Steht hier eine Adresse,
-// erscheint sie überall automatisch (Leon entscheidet, welche öffentlich sein soll).
+// der Datenschutzerklärung genannt. Solange `email` leer ist, verlinken diese Seiten auf das
+// Impressum seiner eigenen Website. Das Kontaktformular allein genügt nicht: Es braucht eine
+// Einwilligung und für den Spam-Schutz JavaScript. Steht hier eine Adresse, erscheint sie
+// überall automatisch (Leon entscheidet, ob sie direkt hier stehen soll).
 export const betreiber = {
   name: 'Leon Chayka',
   email: '' as string,
+  impressum: 'https://leonchayka.de/impressum',
 };
 
 export const navigation = [

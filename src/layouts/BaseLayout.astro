@@ -5,9 +5,10 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 import '../styles/global.css';
-// Adressen der beiden wichtigsten Schriften (gleiche Dateien wie in global.css)
+// Adressen der drei Schriften (gleiche Dateien wie in global.css)
 import schriftTitel from '@fontsource/gidole/files/gidole-latin-400-normal.woff2?url';
 import schriftText from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url';
+import schriftFett from '@fontsource/barlow/files/barlow-latin-600-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -49,9 +50,11 @@ const vorschaubild = new URL('/vorschau.jpg', basis);
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Schwalbenschwanzverbindung aus Eiche und Nussbaum, daneben: Tischlerei Holzmann, Demo-Projekt von Leon Chayka" />
     <meta name="twitter:card" content="summary_large_image" />
-    {/* Schriften sofort laden und nicht erst, wenn das CSS gelesen ist: Text erscheint früher */}
+    {/* Schriften sofort laden und nicht erst, wenn das CSS gelesen ist: Text erscheint früher.
+        Auch die fette: Sie steht auf jeder Seite ganz oben im Hinweis "Demo-Projekt". */}
     <link rel="preload" href={schriftTitel} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={schriftText} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={schriftFett} as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
