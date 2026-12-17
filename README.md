@@ -166,7 +166,7 @@ Server** jedes Feld noch einmal geprüft.
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| `npm test` (16.12.2026) | 93 von 93 Tests bestanden |
+| `npm test` (17.12.2026) | 95 von 95 Tests bestanden |
 | Lokal (16.12.2026): sieben Tippfehler hintereinander, Anfrage ohne Längenangabe, 40 KB Text, fremde `Origin` | siebenmal `400` mit erhaltenem Text, `411`, `413`, `403` |
 | Live: Test-Anfrage über das Formular | Weiterleitung auf „Danke“ (`303`), Resend meldet „Delivered“ |
 | `npm run check` (TypeScript) | 0 Fehler, 0 Warnungen |

@@ -58,6 +58,18 @@ describe('Der erfundene Betrieb wirkt nie echt', () => {
     }
   });
 
+  it('"Muster" steht direkt an Adresse, Kontakt und Zeiten im Fuß', () => {
+    for (const [pfad, s] of html)
+      for (const zusatz of ['(Musteradresse)', '(Musterkontakt)', '(Musterzeiten)'])
+        expect(s, pfad).toContain(zusatz);
+    expect(html.get('/kontakt')).toContain('Musterangaben');
+  });
+
+  it('Leistungen und Kontakt sagen auch im Hauptteil, dass man nichts bestellen kann', () => {
+    for (const pfad of ['/leistungen', '/kontakt'])
+      expect(html.get(pfad)!.match(/<main[\s\S]*<\/main>/)?.[0], pfad).toContain('Hier kann niemand Möbel bestellen');
+  });
+
   it('keine Seite und keine Antwortvorgabe behauptet Meistertitel, Gründungsjahr oder Eintragung', () => {
     const verboten = /1987|Meisterbetrieb|Tischlermeister|Handwerksrolle|Werner Holzmann|\d+ (Tischler|Auszubildende)/;
     for (const [pfad, s] of html) expect(s, pfad).not.toMatch(verboten);
