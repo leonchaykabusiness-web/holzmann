@@ -236,7 +236,7 @@ gelten so für statische Seiten und das Kontaktformular.
       `holzmann.leonchayka.de`, Modus „Managed“, ohne Pre-Clearance, damit
       keine zusätzlichen Cookies entstehen). In Vercel `TURNSTILE_SITE_KEY`
       (Config, öffentlich) und `TURNSTILE_SECRET_KEY` (Secret, von Hand
-      eingetragen, nie über die KI). Vor echtem Betrieb: geheimen Schlüssel
+      eingetragen). Vor echtem Betrieb: geheimen Schlüssel
       rotieren.
 - [ ] **KI-Assistent freischalten:** Console-Organisation mit dem Claude-Plan
       verknüpfen (monatliches API-Guthaben), API-Schlüssel als geheime
